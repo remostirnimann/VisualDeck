@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="VisualDeck.VisualStudio.4b9f2c61-0d7e-4a53-9c1a-6f3e8b2d71a4" Version="0.2.0" Language="en-US" Publisher="VisualDeck" />
+    <Identity Id="VisualDeck.VisualStudio.4b9f2c61-0d7e-4a53-9c1a-6f3e8b2d71a4" Version="0.3.0" Language="en-US" Publisher="VisualDeck" />
     <DisplayName>VisualDeck</DisplayName>
     <Description xml:space="preserve">Connects an Elgato Stream Deck to Visual Studio: debugging, build and editor commands at the push of a key, with live debug state, an instance switcher and a debug overview on the deck. Requires the VisualDeck Stream Deck plugin.</Description>
     <MoreInfo>https://github.com/remostirnimann/VisualDeck</MoreInfo>
