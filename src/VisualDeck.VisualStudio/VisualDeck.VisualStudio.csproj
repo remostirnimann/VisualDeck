@@ -38,7 +38,9 @@
   </ItemGroup>
 
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
-  <!-- Must come after Sdk.targets, otherwise BuildDependsOn is overwritten and no .vsix is produced. -->
-  <Import Project="$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets" Condition="'$(VSToolsPath)' != ''" />
+  <!-- Must come after Sdk.targets, otherwise BuildDependsOn is overwritten and no .vsix is produced.
+       Exists(): tools that only evaluate the project (e.g. Dependabot on Linux) don't have the VSSDK targets.
+       CI fails anyway if no .vsix is produced. -->
+  <Import Project="$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets" Condition="Exists('$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets')" />
 
 </Project>
