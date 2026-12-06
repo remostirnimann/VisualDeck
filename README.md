@@ -55,7 +55,7 @@ The texts on the keys are currently in German (e.g. *Angehalten* = paused, *Zeil
 ## Requirements
 
 - Windows 10/11
-- Stream Deck software 6.5 or later (any Stream Deck model; dials need a Stream Deck+)
+- Stream Deck software 7.1 or later (any Stream Deck model; dials need a Stream Deck+)
 - Visual Studio 2022 17.14 or later, or Visual Studio 2026 (Community, Professional or Enterprise)
 
 ## Installation
@@ -84,7 +84,7 @@ The connection only listens on the loopback interface. The plugin greets each cl
 | Folder | Contents |
 |---|---|
 | `src/VisualDeck.VisualStudio` | Visual Studio extension, loads in the background on startup |
-| `src/streamdeck-plugin` | Stream Deck plugin (`@elgato/streamdeck` v1) |
+| `src/streamdeck-plugin` | Stream Deck plugin (`@elgato/streamdeck` v3, Node.js 24) |
 | `src/streamdeck-plugin/src/catalog.ts` | **All keys and dial presets.** Add new actions here. |
 | `docs/images` | Images in this README, rendered from the real key code (`npm run docs`) |
 

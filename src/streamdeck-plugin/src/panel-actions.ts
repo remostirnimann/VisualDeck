@@ -11,7 +11,7 @@ import streamDeck, {
 } from "@elgato/streamdeck";
 import type { DebugInfo, VsSnapshot } from "./catalog.ts";
 import { renderDebugCanvas, renderInstanceCanvas, renderInstanceKey, renderLocationKey, renderVarKey } from "./panels.ts";
-import { hub, run, StatefulAction } from "./runtime.ts";
+import { hub, run, type Settings, StatefulAction, type VsAction } from "./runtime.ts";
 import { svgDataUrl } from "./icons.ts";
 
 /**
@@ -19,8 +19,8 @@ import { svgDataUrl } from "./icons.ts";
  * (sorted by row, then column) shows the n-th item. Put several of them into a folder.
  */
 abstract class SlotKey extends StatefulAction {
-	protected slotOf(action: KeyAction | DialAction): number {
-		const same = [...this.actions].filter((a): a is KeyAction => a.isKey() && a.device.id === action.device.id);
+	protected slotOf(action: VsAction): number {
+		const same = [...this.actions].filter((a): a is KeyAction<Settings> => a.isKey() && a.device.id === action.device.id);
 		same.sort(
 			(a, b) => (a.coordinates?.row ?? 0) - (b.coordinates?.row ?? 0) || (a.coordinates?.column ?? 0) - (b.coordinates?.column ?? 0),
 		);
@@ -46,7 +46,7 @@ class InstanceKey extends SlotKey {
 		super("instance");
 	}
 
-	protected override async render(action: KeyAction | DialAction, s: VsSnapshot): Promise<void> {
+	protected override async render(action: VsAction, s: VsSnapshot): Promise<void> {
 		if (!action.isKey()) return;
 		const slot = this.slotOf(action);
 		await this.setImage(action, renderInstanceKey(s.list[slot], slot));
@@ -68,13 +68,13 @@ class InstancesDial extends StatefulAction {
 		super("instances-dial");
 	}
 
-	private indexFor(action: DialAction, s: VsSnapshot): number {
+	private indexFor(action: DialAction<Settings>, s: VsSnapshot): number {
 		const sel = this.selected.get(action.id);
 		if (sel !== undefined && sel < s.list.length) return sel;
 		return Math.max(0, s.list.findIndex((i) => i.active));
 	}
 
-	protected override async render(action: KeyAction | DialAction, s: VsSnapshot): Promise<void> {
+	protected override async render(action: VsAction, s: VsSnapshot): Promise<void> {
 		if (!action.isDial()) return;
 		await this.setFeedback(action, { canvas: svgDataUrl(renderInstanceCanvas(s.list, this.indexFor(action, s))) });
 	}
@@ -96,7 +96,7 @@ class InstancesDial extends StatefulAction {
 		await this.render(ev.action, s);
 	}
 
-	private async activateSelected(action: DialAction): Promise<void> {
+	private async activateSelected(action: DialAction<Settings>): Promise<void> {
 		const s = hub.snapshot;
 		const inst = s.list[this.indexFor(action, s)];
 		if (!inst) return void action.showAlert();
@@ -142,7 +142,7 @@ class DebugLocationKey extends StatefulAction {
 		super("debug-location");
 	}
 
-	protected override async render(action: KeyAction | DialAction, s: VsSnapshot): Promise<void> {
+	protected override async render(action: VsAction, s: VsSnapshot): Promise<void> {
 		if (!action.isKey()) return;
 		await this.setImage(action, renderLocationKey(s));
 	}
@@ -159,7 +159,7 @@ class DebugVarKey extends SlotKey {
 		super("debug-var");
 	}
 
-	protected override async render(action: KeyAction | DialAction, s: VsSnapshot): Promise<void> {
+	protected override async render(action: VsAction, s: VsSnapshot): Promise<void> {
 		if (!action.isKey()) return;
 		const slot = this.slotOf(action);
 		const debugging = s.connected && s.debug !== "design";
@@ -184,12 +184,12 @@ class DebugDial extends StatefulAction {
 		super("debug-dial");
 	}
 
-	private indexFor(action: DialAction, s: VsSnapshot): number {
+	private indexFor(action: DialAction<Settings>, s: VsSnapshot): number {
 		const max = s.debugInfo?.vars.length ?? 0;
 		return Math.min(this.index.get(action.id) ?? 0, max);
 	}
 
-	protected override async render(action: KeyAction | DialAction, s: VsSnapshot): Promise<void> {
+	protected override async render(action: VsAction, s: VsSnapshot): Promise<void> {
 		if (!action.isDial()) return;
 		// Back to the overview when the debugger stops in a different method.
 		if (s.debugInfo?.fullFunction !== this.lastFunction) {

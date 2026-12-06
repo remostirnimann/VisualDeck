@@ -16,7 +16,7 @@ updates:
       npm-minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # The plugin runs on the Node.js 20 bundled with Stream Deck 6.5; the types must match that runtime.
+      # The plugin runs on the Node.js 24 bundled with Stream Deck 7; the types must match that runtime.
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
       # A new SDK major needs code changes and a newer Stream Deck software; migrate deliberately.

@@ -2,7 +2,6 @@ import streamDeck, {
 	type DialAction,
 	type DialDownEvent,
 	type DialRotateEvent,
-	type KeyAction,
 	type KeyDownEvent,
 	type TouchTapEvent,
 } from "@elgato/streamdeck";
@@ -17,7 +16,7 @@ import {
 	type VsSnapshot,
 } from "./catalog.ts";
 import { GLYPHS, type IconName, renderIcon, renderKey, svgDataUrl } from "./icons.ts";
-import { hub, log, run, StatefulAction } from "./runtime.ts";
+import { hub, log, run, type Settings, StatefulAction, type VsAction } from "./runtime.ts";
 import { registerPanelActions } from "./panel-actions.ts";
 import { renderStatusKey } from "./panels.ts";
 
@@ -27,7 +26,7 @@ class CatalogKey extends StatefulAction {
 		super(def.id);
 	}
 
-	protected override async render(action: KeyAction | DialAction, s: VsSnapshot): Promise<void> {
+	protected override async render(action: VsAction, s: VsSnapshot): Promise<void> {
 		if (!action.isKey()) return;
 		const v = this.def.view(s);
 		const svg = renderKey({
@@ -59,7 +58,7 @@ class CustomCommandKey extends StatefulAction<CustomSettings> {
 		super("command");
 	}
 
-	protected override async render(action: KeyAction<CustomSettings> | DialAction<CustomSettings>, s: VsSnapshot, settings?: CustomSettings) {
+	protected override async render(action: VsAction<CustomSettings>, s: VsSnapshot, settings?: CustomSettings) {
 		if (!action.isKey()) return;
 		if (settings) this.settings.set(action.id, settings);
 		const cfg = this.settings.get(action.id) ?? {};
@@ -81,7 +80,7 @@ class StatusKey extends StatefulAction {
 		super("status");
 	}
 
-	protected override async render(action: KeyAction | DialAction, s: VsSnapshot): Promise<void> {
+	protected override async render(action: VsAction, s: VsSnapshot): Promise<void> {
 		if (!action.isKey()) return;
 		const svg = renderStatusKey(s);
 		await this.setImage(action, svg);
@@ -121,7 +120,7 @@ class VsDial extends StatefulAction<DialSettings> {
 		return { ...p, focusEditor: !!p.focusEditor };
 	}
 
-	protected override async render(action: KeyAction<DialSettings> | DialAction<DialSettings>, s: VsSnapshot, settings?: DialSettings) {
+	protected override async render(action: VsAction<DialSettings>, s: VsSnapshot, settings?: DialSettings) {
 		if (settings) this.settings.set(action.id, settings);
 		if (!action.isDial()) return;
 		const d = this.resolve(this.settings.get(action.id) ?? {});
