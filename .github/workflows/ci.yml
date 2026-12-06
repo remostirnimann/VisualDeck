@@ -15,6 +15,7 @@ on:
 permissions:
   contents: read
 
+# Third-party actions are pinned to a commit SHA; Dependabot keeps the pins up to date.
 jobs:
   streamdeck-plugin:
     name: Stream Deck plugin
@@ -23,9 +24,11 @@ jobs:
       run:
         working-directory: src/streamdeck-plugin
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -34,7 +37,9 @@ jobs:
       - name: Set version
         if: inputs.version != ''
         working-directory: .
-        run: node scripts/set-version.mjs ${{ inputs.version }}
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/set-version.mjs "$env:VERSION"
 
       - run: npm ci
 
@@ -58,7 +63,7 @@ jobs:
       - name: Pack
         run: npm run pack
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: streamdeck-plugin
           path: dist/*.streamDeckPlugin
@@ -68,18 +73,22 @@ jobs:
     name: Visual Studio extension
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set version
         if: inputs.version != ''
-        run: node scripts/set-version.mjs ${{ inputs.version }}
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/set-version.mjs "$env:VERSION"
 
-      - uses: microsoft/setup-msbuild@v2
+      - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
 
       - name: Build VSIX
         run: msbuild src/VisualDeck.VisualStudio/VisualDeck.VisualStudio.csproj -restore -p:Configuration=Release -nodeReuse:false -v:m
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vs-extension
           path: src/VisualDeck.VisualStudio/bin/Release/net48/VisualDeck.VisualStudio.vsix
