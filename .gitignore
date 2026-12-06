@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+node_modules/
+.test/
+dist/
+*.user
+src/streamdeck-plugin/com.visualdeck.vs.sdPlugin/bin/
+src/streamdeck-plugin/com.visualdeck.vs.sdPlugin/logs/
+logs/
+*.log
+.claude/settings.local.json

@@ -1,0 +1,9 @@
+:root { color-scheme: dark; }
+body { margin: 0; padding: 8px 12px 12px; font: 9pt "Segoe UI", Arial, sans-serif; color: #d8d8d8; background: #2d2d2d; }
+.row { display: flex; align-items: center; margin: 6px 0; gap: 8px; }
+.row > label:first-child { flex: 0 0 92px; text-align: right; color: #969696; }
+input[type=text], select { flex: 1; min-width: 0; box-sizing: border-box; height: 26px; padding: 0 6px; color: #d8d8d8; background: #3d3d3d; border: 1px solid #3d3d3d; border-radius: 3px; font: inherit; }
+input[type=text]:focus, select:focus { outline: none; border-color: #4aa3ff; }
+.hint { margin: 2px 0 6px 100px; color: #808080; line-height: 1.35; }
+.hidden { display: none; }
+code { color: #b9d7ff; }

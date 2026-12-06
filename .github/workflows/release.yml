@@ -1,0 +1,51 @@
+name: Release
+
+# Push a tag like v0.3.0 to build both packages with that version and publish a GitHub release.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Rename assets
+        run: |
+          v=${{ needs.version.outputs.version }}
+          mv artifacts/com.visualdeck.vs.streamDeckPlugin "artifacts/VisualDeck-${v}.streamDeckPlugin"
+          mv artifacts/VisualDeck.VisualStudio.vsix "artifacts/VisualDeck.VisualStudio-${v}.vsix"
+          ls -l artifacts
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" artifacts/* \
+            --title "VisualDeck ${{ needs.version.outputs.version }}" \
+            --generate-notes \
+            --notes-file .github/release-notes.md

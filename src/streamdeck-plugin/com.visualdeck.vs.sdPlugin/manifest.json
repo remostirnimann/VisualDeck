@@ -1,0 +1,433 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"UUID": "com.visualdeck.vs",
+	"Name": "VisualDeck",
+	"Version": "0.2.0.0",
+	"Author": "VisualDeck",
+	"Description": "Controls Visual Studio (debugging, build, editor) through a Visual Studio extension, without keyboard emulation. Includes an instance switcher and a debug overview.",
+	"URL": "https://github.com/remostirnimann/VisualDeck",
+	"Category": "VisualDeck",
+	"CategoryIcon": "imgs/plugin/category",
+	"Icon": "imgs/plugin/icon",
+	"CodePath": "bin/plugin.js",
+	"Nodejs": {
+		"Version": "20",
+		"Debug": "enabled"
+	},
+	"SDKVersion": 2,
+	"Software": {
+		"MinimumVersion": "6.5"
+	},
+	"OS": [
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Actions": [
+		{
+			"UUID": "com.visualdeck.vs.status",
+			"Name": "Status",
+			"Tooltip": "Zeigt Projektmappe und Debug-Zustand; Drücken holt Visual Studio in den Vordergrund.",
+			"Icon": "imgs/actions/status",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/status",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.run",
+			"Name": "Run / Continue",
+			"Tooltip": "Startet das Debugging, setzt fort wenn angehalten, pausiert wenn es läuft.",
+			"Icon": "imgs/actions/run",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/run",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.run-nodebug",
+			"Name": "Run (no debug)",
+			"Tooltip": "Startet ohne Debugger (Ctrl+F5).",
+			"Icon": "imgs/actions/run-nodebug",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/run-nodebug",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.step-into",
+			"Name": "Step Into",
+			"Tooltip": "Einzelschritt in die Methode (F11).",
+			"Icon": "imgs/actions/step-into",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/step-into",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.step-over",
+			"Name": "Step Over",
+			"Tooltip": "Prozedurschritt (F10).",
+			"Icon": "imgs/actions/step-over",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/step-over",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.step-out",
+			"Name": "Step Out",
+			"Tooltip": "Rücksprung aus der Methode (Shift+F11).",
+			"Icon": "imgs/actions/step-out",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/step-out",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.stop",
+			"Name": "Stop",
+			"Tooltip": "Debugging beenden (Shift+F5).",
+			"Icon": "imgs/actions/stop",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/stop",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.restart",
+			"Name": "Restart",
+			"Tooltip": "Debugging neu starten (Ctrl+Shift+F5); startet, falls nichts läuft.",
+			"Icon": "imgs/actions/restart",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/restart",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.hot-reload",
+			"Name": "Hot Reload",
+			"Tooltip": "Codeänderungen übernehmen (Alt+F10).",
+			"Icon": "imgs/actions/hot-reload",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/hot-reload",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.breakpoint",
+			"Name": "Breakpoint",
+			"Tooltip": "Haltepunkt auf der aktuellen Zeile umschalten (F9).",
+			"Icon": "imgs/actions/breakpoint",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/breakpoint",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.build",
+			"Name": "Build",
+			"Tooltip": "Projektmappe erstellen; bricht ab, solange ein Build läuft.",
+			"Icon": "imgs/actions/build",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/build",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.rebuild",
+			"Name": "Rebuild",
+			"Tooltip": "Projektmappe neu erstellen.",
+			"Icon": "imgs/actions/rebuild",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/rebuild",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.format",
+			"Name": "Format",
+			"Tooltip": "Dokument formatieren (Ctrl+K, Ctrl+D).",
+			"Icon": "imgs/actions/format",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/format",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.toggle-comment",
+			"Name": "Comment",
+			"Tooltip": "Zeilenkommentar umschalten (Ctrl+K, Ctrl+/).",
+			"Icon": "imgs/actions/toggle-comment",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/toggle-comment",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.comment",
+			"Name": "Comment Out",
+			"Tooltip": "Auswahl auskommentieren (Ctrl+K, Ctrl+C).",
+			"Icon": "imgs/actions/comment",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/comment",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.uncomment",
+			"Name": "Uncomment",
+			"Tooltip": "Kommentar entfernen (Ctrl+K, Ctrl+U).",
+			"Icon": "imgs/actions/uncomment",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/uncomment",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.save-all",
+			"Name": "Save All",
+			"Tooltip": "Alle Dateien speichern (Ctrl+Shift+S).",
+			"Icon": "imgs/actions/save-all",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/save-all",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.command",
+			"Name": "VS Command",
+			"Tooltip": "Führt einen beliebigen Visual-Studio-Befehl aus (z. B. Edit.GoToDefinition).",
+			"Icon": "imgs/actions/command",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"PropertyInspectorPath": "ui/command.html",
+			"States": [
+				{
+					"Image": "imgs/keys/command",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.dial",
+			"Name": "VS Dial",
+			"Tooltip": "Drehregler mit Vorlagen: Debug, Navigation, Fehler, Tabs, Zoom oder eigene Befehle.",
+			"Icon": "imgs/actions/dial",
+			"Controllers": [
+				"Encoder"
+			],
+			"PropertyInspectorPath": "ui/dial.html",
+			"Encoder": {
+				"layout": "$A1",
+				"TriggerDescription": {
+					"Rotate": "Step Over / Step Out",
+					"Push": "Step Into",
+					"Touch": "Continue"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/keys/dial"
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.instance",
+			"Name": "VS Instanz",
+			"Tooltip": "Zeigt eine verbundene VS-Instanz mit Repository und Branch. Mehrere davon nummerieren sich selbst (am besten in einem Ordner). Drücken holt die Instanz in den Vordergrund.",
+			"Icon": "imgs/actions/instance",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/instance",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.debug-location",
+			"Name": "Debug: Position",
+			"Tooltip": "Methode, Zeile und Datei bzw. Exception beim Anhalten. Drücken springt in VS zur aktuellen Anweisung.",
+			"Icon": "imgs/actions/debug-location",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/debug-location",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.debug-var",
+			"Name": "Debug: Variable",
+			"Tooltip": "Zeigt eine Variable (Name, Wert, Typ); mehrere nummerieren sich selbst. Zuerst die Variablen der aktuellen Zeile (blauer Punkt), geänderte Werte orange. Drücken kopiert den Wert.",
+			"Icon": "imgs/actions/debug-var",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/keys/debug-var",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.instances-dial",
+			"Name": "VS Instanzen (Dial)",
+			"Tooltip": "Durch alle verbundenen VS-Instanzen drehen; Drücken holt die gewählte nach vorne.",
+			"Icon": "imgs/actions/instances-dial",
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "layouts/canvas.json",
+				"TriggerDescription": {
+					"Rotate": "Instanz wählen",
+					"Push": "In den Vordergrund",
+					"Touch": "In den Vordergrund"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/keys/instances-dial"
+				}
+			]
+		},
+		{
+			"UUID": "com.visualdeck.vs.debug-dial",
+			"Name": "Debug-Übersicht (Dial)",
+			"Tooltip": "Position und Variablen beim Anhalten auf dem Touch-Display; Drücken kopiert den Wert.",
+			"Icon": "imgs/actions/debug-dial",
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "layouts/canvas.json",
+				"TriggerDescription": {
+					"Rotate": "Variablen durchblättern",
+					"Push": "Wert kopieren",
+					"Touch": "Zur Übersicht"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/keys/debug-dial"
+				}
+			]
+		}
+	]
+}

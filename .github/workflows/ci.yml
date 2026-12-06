@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: Version to stamp into both packages (major.minor.patch)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  streamdeck-plugin:
+    name: Stream Deck plugin
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: src/streamdeck-plugin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/streamdeck-plugin/package-lock.json
+
+      - name: Set version
+        if: inputs.version != ''
+        working-directory: .
+        run: node scripts/set-version.mjs ${{ inputs.version }}
+
+      - run: npm ci
+
+      - name: Build (typecheck, assets, bundle)
+        run: npm run build
+
+      - name: Render documentation images
+        run: npm run docs
+
+      - name: Generated files are up to date
+        if: inputs.version == ''
+        working-directory: .
+        shell: bash
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            echo "::error::Generated files differ. Run 'npm run build' and 'npm run docs' in src/streamdeck-plugin and commit the result."
+            exit 1
+          fi
+
+      - name: Pack
+        run: npm run pack
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: streamdeck-plugin
+          path: dist/*.streamDeckPlugin
+          if-no-files-found: error
+
+  vs-extension:
+    name: Visual Studio extension
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set version
+        if: inputs.version != ''
+        run: node scripts/set-version.mjs ${{ inputs.version }}
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build VSIX
+        run: msbuild src/VisualDeck.VisualStudio/VisualDeck.VisualStudio.csproj -restore -p:Configuration=Release -nodeReuse:false -v:m
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vs-extension
+          path: src/VisualDeck.VisualStudio/bin/Release/net48/VisualDeck.VisualStudio.vsix
+          if-no-files-found: error

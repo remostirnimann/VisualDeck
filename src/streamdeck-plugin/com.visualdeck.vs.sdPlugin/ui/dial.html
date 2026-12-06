@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="pi.css"></head>
+<body>
+  <div class="row"><label for="preset">Vorlage</label>
+    <select id="preset" data-setting="preset">
+      <option value="debug">Debug – Step Over / Out, Drücken = Step Into</option>
+      <option value="navigate">Navigation – Vor / Zurück, Drücken = Definition</option>
+      <option value="errors">Fehler – Nächster / Vorheriger, Drücken = Build</option>
+      <option value="tabs">Tabs – Nächster / Vorheriger, Drücken = Save All</option>
+      <option value="zoom">Zoom – + / −, Drücken = Zurücksetzen</option>
+      <option value="custom">Eigene Befehle …</option>
+    </select></div>
+  <div id="custom" class="hidden">
+    <div class="row"><label for="cw">Rechts drehen</label><input id="cw" type="text" list="commands" data-setting="cw"></div>
+    <div class="row"><label for="ccw">Links drehen</label><input id="ccw" type="text" list="commands" data-setting="ccw"></div>
+    <div class="row"><label for="push">Drücken</label><input id="push" type="text" list="commands" data-setting="push"></div>
+    <div class="row"><label for="touch">Antippen</label><input id="touch" type="text" list="commands" data-setting="touch" placeholder="wie Drücken"></div>
+    <div class="row"><label for="focusEditor">Editor</label><label><input id="focusEditor" type="checkbox" data-setting="focusEditor"> vorher den Editor aktivieren</label></div>
+  </div>
+  <datalist id="commands">
+  <option value="Debug.Start"><option value="Debug.StartWithoutDebugging"><option value="Debug.StepInto"><option value="Debug.StepOver"><option value="Debug.StepOut">
+  <option value="Debug.StopDebugging"><option value="Debug.Restart"><option value="Debug.BreakAll"><option value="Debug.RunToCursor"><option value="Debug.ToggleBreakpoint">
+  <option value="Debug.ApplyCodeChanges"><option value="Debug.DeleteAllBreakpoints"><option value="Build.BuildSolution"><option value="Build.RebuildSolution"><option value="Build.Cancel">
+  <option value="Edit.FormatDocument"><option value="Edit.FormatSelection"><option value="Edit.ToggleLineComment"><option value="Edit.ToggleBlockComment"><option value="Edit.CommentSelection">
+  <option value="Edit.UncommentSelection"><option value="Edit.GoToDefinition"><option value="Edit.FindAllReferences"><option value="Edit.GoToAll"><option value="Refactor.Rename">
+  <option value="View.QuickActions"><option value="View.NavigateBackward"><option value="View.NavigateForward"><option value="View.NextError"><option value="View.PreviousError">
+  <option value="View.ErrorList"><option value="View.Output"><option value="View.SolutionExplorer"><option value="View.Terminal"><option value="View.ZoomIn"><option value="View.ZoomOut"><option value="View.ZoomReset">
+  <option value="Window.NextDocumentWindow"><option value="Window.PreviousDocumentWindow"><option value="Window.CloseDocumentWindow"><option value="File.SaveAll"><option value="TestExplorer.RunAllTests">
+</datalist>
+  <script>window.onSettingsLoaded = (s) => document.getElementById("custom").classList.toggle("hidden", s.preset !== "custom");</script>
+  <script src="pi.js"></script>
+</body></html>

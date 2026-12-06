@@ -1,0 +1,26 @@
+{
+  "name": "visualdeck-streamdeck-plugin",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/build-assets.ts",
+    "docs": "node scripts/render-docs.ts",
+    "typecheck": "tsc --noEmit",
+    "bundle": "esbuild src/plugin.ts --bundle --platform=node --target=node20 --format=esm --outfile=com.visualdeck.vs.sdPlugin/bin/plugin.js \"--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
+    "build": "npm run typecheck && npm run assets && npm run bundle",
+    "link": "streamdeck link com.visualdeck.vs.sdPlugin",
+    "restart": "streamdeck restart com.visualdeck.vs",
+    "pack": "streamdeck pack com.visualdeck.vs.sdPlugin --output ../../dist --force"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^1.4.1"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.4",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^20.19.43",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
