@@ -11,12 +11,12 @@
 	"Icon": "imgs/plugin/icon",
 	"CodePath": "bin/plugin.js",
 	"Nodejs": {
-		"Version": "20",
+		"Version": "24",
 		"Debug": "enabled"
 	},
 	"SDKVersion": 2,
 	"Software": {
-		"MinimumVersion": "6.5"
+		"MinimumVersion": "7.1"
 	},
 	"OS": [
 		{

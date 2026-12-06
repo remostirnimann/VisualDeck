@@ -137,13 +137,13 @@ const manifest = {
 	CategoryIcon: "imgs/plugin/category",
 	Icon: "imgs/plugin/icon",
 	CodePath: "bin/plugin.js",
-	Nodejs: { Version: "20", Debug: "enabled" },
+	Nodejs: { Version: "24", Debug: "enabled" },
 	SDKVersion: 2,
-	Software: { MinimumVersion: "6.5" },
+	Software: { MinimumVersion: "7.1" },
 	OS: [{ Platform: "windows", MinimumVersion: "10" }],
 	Actions: actions,
 };
-// Stream Deck runs bin/plugin.js with its own Node 20; mark it as ESM independent of the repo's package.json.
+// Stream Deck runs bin/plugin.js with its own Node 24; mark it as ESM independent of the repo's package.json.
 write("bin/package.json", JSON.stringify({ type: "module" }) + "\n");
 write("manifest.json", JSON.stringify(manifest, null, "\t") + "\n");
 console.log(`manifest.json written with ${actions.length} actions`);
