@@ -14,7 +14,7 @@
     "pack": "streamdeck pack com.visualdeck.vs.sdPlugin --output ../../dist --force"
   },
   "dependencies": {
-    "@elgato/streamdeck": "^1.4.1"
+    "@elgato/streamdeck": "^3.0.7"
   },
   "devDependencies": {
     "@elgato/cli": "^1.10.4",
