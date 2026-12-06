@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /src/streamdeck-plugin
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: nuget
+    directory: /src/VisualDeck.VisualStudio
+    schedule:
+      interval: weekly
+    ignore:
+      # The VS SDK version defines the oldest supported Visual Studio; raise it deliberately.
+      - dependency-name: "Microsoft.VisualStudio.SDK"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "Microsoft.VSSDK.BuildTools"
+        update-types: [version-update:semver-major, version-update:semver-minor]
