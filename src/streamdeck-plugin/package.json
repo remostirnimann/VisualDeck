@@ -14,12 +14,12 @@
     "pack": "streamdeck pack com.visualdeck.vs.sdPlugin --output ../../dist --force"
   },
   "dependencies": {
-    "@elgato/streamdeck": "^3.0.7"
+    "@elgato/streamdeck": "^3.0.8"
   },
   "devDependencies": {
-    "@elgato/cli": "^1.10.6",
+    "@elgato/cli": "^1.10.7",
     "@resvg/resvg-js": "^2.6.2",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2"
   }
