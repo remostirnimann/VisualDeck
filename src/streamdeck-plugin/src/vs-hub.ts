@@ -18,6 +18,8 @@ interface ClientState {
 	startup?: string;
 	repo?: string;
 	branch?: string;
+	/** Working folder (Git root, otherwise the solution folder). */
+	root?: string;
 }
 
 class VsClient {
@@ -52,6 +54,18 @@ class VsClient {
 			}
 		}
 	}
+}
+
+/** Folder name per path; "parent/name" where different paths end in the same name. */
+export function folderLabels(roots: (string | undefined)[]): (string | undefined)[] {
+	const split = roots.map((r) => r?.split(/[\\/]+/).filter(Boolean) ?? []);
+	const id = (parts: string[]) => parts.join("/").toLowerCase();
+	return split.map((parts) => {
+		const name = parts.at(-1);
+		if (!name) return undefined;
+		const clash = split.some((o) => o.at(-1)?.toLowerCase() === name.toLowerCase() && id(o) !== id(parts));
+		return clash && parts.length > 1 ? `${parts.at(-2)}/${name}` : name;
+	});
 }
 
 type Logger = { info(...a: unknown[]): void; warn(...a: unknown[]): void; error(...a: unknown[]): void };
@@ -124,6 +138,7 @@ export class VsHub extends EventEmitter<{ state: [VsSnapshot] }> {
 					startup: msg.startup || undefined,
 					repo: msg.repo || undefined,
 					branch: msg.branch || undefined,
+					root: msg.root || undefined,
 				};
 				if (client.state.debug === "design") client.debugInfo = undefined;
 				break;
@@ -166,18 +181,18 @@ export class VsHub extends EventEmitter<{ state: [VsSnapshot] }> {
 
 	/** All connected instances in a stable order (by connection time), so slots don't jump around. */
 	private list(active: VsClient): InstanceInfo[] {
-		return [...this.clients]
-			.filter((c) => c.pid > 0)
-			.sort((a, b) => a.connectedAt - b.connectedAt)
-			.map((c) => ({
-				pid: c.pid,
-				solution: c.state.solution,
-				repo: c.state.repo,
-				branch: c.state.branch,
-				debug: c.state.debug,
-				build: c.state.build,
-				active: c === active,
-			}));
+		const clients = [...this.clients].filter((c) => c.pid > 0).sort((a, b) => a.connectedAt - b.connectedAt);
+		const folders = folderLabels(clients.map((c) => c.state.root));
+		return clients.map((c, i) => ({
+			pid: c.pid,
+			solution: c.state.solution,
+			repo: c.state.repo,
+			branch: c.state.branch,
+			folder: folders[i],
+			debug: c.state.debug,
+			build: c.state.build,
+			active: c === active,
+		}));
 	}
 
 	private publish(): void {

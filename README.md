@@ -21,7 +21,7 @@ There is no keyboard emulation. A Visual Studio extension runs the commands insi
   the build key shows the last result.
 - **Multiple Visual Studio instances.** Commands go to the instance you used last. An instance
   that stops at a breakpoint or exception becomes the target automatically.
-- **Instance switcher.** Shows every open Visual Studio with its solution, Git repository, branch
+- **Instance switcher.** Shows every open Visual Studio with its working folder, solution, branch
   and debug state. Press a key to bring that instance to the front.
 - **Debug overview.** Current method, line, file and exception, plus the variables of the current
   code line, right on the deck. Changed values are highlighted, and pressing a key copies the value.
@@ -34,7 +34,12 @@ There is no keyboard emulation. A Visual Studio extension runs the commands insi
 ![Instance switcher keys and dial](docs/images/instances.svg)
 
 Put several **VS Instance** keys into a Stream Deck folder; they number themselves by position.
-The current target has a blue frame. The repository name comes from the `origin` remote.
+The title is the working folder, so several clones or worktrees of the same repository are easy to
+tell apart; the solution and the branch are below it. If two folders have the same name, the parent
+folder is shown as well. The current target has a blue frame.
+
+Gitflow prefixes are shown as a colour instead of text: `feature/` green, `bugfix/` orange,
+`hotfix/` red, `release/` blue and `support/` turquoise. Other branches are purple.
 
 ### Debug overview
 
@@ -91,7 +96,7 @@ The connection only listens on the loopback interface. The plugin greets each cl
 ### Protocol
 
 Visual Studio → plugin: `hello`, `state` (`debug: design|run|break`,
-`build: idle|building|succeeded|failed`, `solution`, `configuration`, `startup`, `repo`, `branch`),
+`build: idle|building|succeeded|failed`, `solution`, `configuration`, `startup`, `repo`, `branch`, `root`),
 `focus`, `debugInfo`, `result`.
 Plugin → Visual Studio: `exec` (`command`, `args`, `focusEditor`), `activate`, `copy`, `getState`.
 
