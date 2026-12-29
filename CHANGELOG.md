@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The plugin now exits when the connection to Stream Deck is lost. Before, it could keep running and
+  block the port, so that a newly started plugin could not reach Visual Studio.
+
 ## 0.3.1
 
 - Instance switcher: the title is now the working folder instead of the solution, so several clones
