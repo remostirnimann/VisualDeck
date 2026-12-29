@@ -34,7 +34,7 @@ function keyAction(id: string, name: string, tooltip: string, icon: IconName, la
 	});
 }
 
-keyAction("status", "Status", "Zeigt Projektmappe und Debug-Zustand; Drücken holt Visual Studio in den Vordergrund.", "code", "Status", COLORS.purple);
+keyAction("status", "Status", "Zeigt Projektmappe und Debug-Zustand; Drücken holt Visual Studio in den Vordergrund, langes Drücken zeigt alle Instanzen auf den Tasten.", "code", "Status", COLORS.purple);
 for (const k of KEYS) keyAction(k.id, k.name, k.tooltip, k.icon, k.name, k.accent);
 keyAction("command", "VS Command", "Führt einen beliebigen Visual-Studio-Befehl aus (z. B. Edit.GoToDefinition).", "terminal", "Command", COLORS.blue, "ui/command.html");
 
@@ -87,7 +87,7 @@ write(
 	JSON.stringify({ $schema: "https://schemas.elgato.com/streamdeck/plugins/layout.json", id: "visualdeck-canvas", items: [{ key: "canvas", type: "pixmap", rect: [0, 0, 200, 100] }] }, null, "\t") + "\n",
 );
 
-function dialAction(id: string, name: string, tooltip: string, icon: IconName, describe: { Rotate: string; Push: string; Touch: string }) {
+function dialAction(id: string, name: string, tooltip: string, icon: IconName, describe: { Rotate: string; Push: string; Touch: string; LongTouch: string }) {
 	write(`imgs/actions/${id}.svg`, renderIcon(icon, "#ffffff", 40));
 	write(`imgs/keys/${id}.svg`, renderIcon(icon, "#ffffff", 144));
 	actions.push({
@@ -101,15 +101,17 @@ function dialAction(id: string, name: string, tooltip: string, icon: IconName, d
 	});
 }
 
-dialAction("instances-dial", "VS Instanzen (Dial)", "Durch alle verbundenen VS-Instanzen drehen; Drücken holt die gewählte nach vorne.", "instances", {
+dialAction("instances-dial", "VS Instanzen (Dial)", "Durch alle verbundenen VS-Instanzen drehen; Drücken holt die gewählte nach vorne, langes Drücken zeigt alle auf den Tasten.", "instances", {
 	Rotate: "Instanz wählen",
-	Push: "In den Vordergrund",
+	Push: "In den Vordergrund (lang: Übersicht)",
 	Touch: "In den Vordergrund",
+	LongTouch: "Übersicht",
 });
-dialAction("debug-dial", "Debug-Übersicht (Dial)", "Position und Variablen beim Anhalten auf dem Touch-Display; Drücken kopiert den Wert.", "variable", {
+dialAction("debug-dial", "Debug-Übersicht (Dial)", "Position und Variablen beim Anhalten auf dem Touch-Display; Drücken kopiert den Wert, langes Drücken zeigt alles auf den Tasten.", "variable", {
 	Rotate: "Variablen durchblättern",
-	Push: "Wert kopieren",
-	Touch: "Zur Übersicht",
+	Push: "Wert kopieren (lang: auf Tasten)",
+	Touch: "Zur Position",
+	LongTouch: "Auf Tasten zeigen",
 });
 
 // The plugin icon must be PNG (256 px and @2x 512 px) for packaging and the Marketplace.

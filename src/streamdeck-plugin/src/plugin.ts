@@ -5,6 +5,7 @@ import streamDeck, {
 	type DialDownEvent,
 	type DialRotateEvent,
 	type KeyDownEvent,
+	type KeyUpEvent,
 	type TouchTapEvent,
 } from "@elgato/streamdeck";
 import {
@@ -43,7 +44,7 @@ class CatalogKey extends StatefulAction {
 		await this.setImage(action, svg);
 	}
 
-	override async onKeyDown(ev: KeyDownEvent): Promise<void> {
+	protected override async press(ev: KeyDownEvent): Promise<void> {
 		const v = this.def.view(hub.snapshot);
 		if (!v.command) return;
 		await run(ev.action, hub.exec(v.command, "", v.focusEditor), v.command);
@@ -69,14 +70,14 @@ class CustomCommandKey extends StatefulAction<CustomSettings> {
 		await this.setImage(action, renderKey({ icon, label, accent: COLORS.blue, offline: !s.connected, enabled: !!cfg.command }));
 	}
 
-	override async onKeyDown(ev: KeyDownEvent<CustomSettings>): Promise<void> {
+	protected override async press(ev: KeyDownEvent<CustomSettings>): Promise<void> {
 		const { command, args, focusEditor } = ev.payload.settings;
 		if (!command) return void ev.action.showAlert();
 		await run(ev.action, hub.exec(command.trim(), args ?? "", !!focusEditor), command);
 	}
 }
 
-/** Shows the connected solution and debug state; pressing it brings VS to the front. */
+/** Shows the connected solution and debug state; pressing it brings VS to the front, holding it opens the instance overview. */
 class StatusKey extends StatefulAction {
 	constructor() {
 		super("status");
@@ -88,8 +89,12 @@ class StatusKey extends StatefulAction {
 		await this.setImage(action, svg);
 	}
 
-	override async onKeyDown(ev: KeyDownEvent): Promise<void> {
+	protected override async press(ev: KeyDownEvent | KeyUpEvent): Promise<void> {
 		await run(ev.action, hub.activate(), "activate");
+	}
+
+	protected override async longPress(action: VsAction): Promise<void> {
+		await this.toggleOverview(action, "instances");
 	}
 }
 
@@ -148,7 +153,7 @@ class VsDial extends StatefulAction<DialSettings> {
 		for (let i = 0; i < n; i++) void this.enqueue(ev.action, cmd, d.focusEditor);
 	}
 
-	override async onDialDown(ev: DialDownEvent<DialSettings>): Promise<void> {
+	protected override async press(ev: DialDownEvent<DialSettings>): Promise<void> {
 		const d = this.resolve(ev.payload.settings);
 		await this.enqueue(ev.action, d.push, d.focusEditor);
 	}

@@ -28,7 +28,7 @@
 		{
 			"UUID": "com.visualdeck.vs.status",
 			"Name": "Status",
-			"Tooltip": "Zeigt Projektmappe und Debug-Zustand; Drücken holt Visual Studio in den Vordergrund.",
+			"Tooltip": "Zeigt Projektmappe und Debug-Zustand; Drücken holt Visual Studio in den Vordergrund, langes Drücken zeigt alle Instanzen auf den Tasten.",
 			"Icon": "imgs/actions/status",
 			"Controllers": [
 				"Keypad"
@@ -388,7 +388,7 @@
 		{
 			"UUID": "com.visualdeck.vs.instances-dial",
 			"Name": "VS Instanzen (Dial)",
-			"Tooltip": "Durch alle verbundenen VS-Instanzen drehen; Drücken holt die gewählte nach vorne.",
+			"Tooltip": "Durch alle verbundenen VS-Instanzen drehen; Drücken holt die gewählte nach vorne, langes Drücken zeigt alle auf den Tasten.",
 			"Icon": "imgs/actions/instances-dial",
 			"Controllers": [
 				"Encoder"
@@ -397,8 +397,9 @@
 				"layout": "layouts/canvas.json",
 				"TriggerDescription": {
 					"Rotate": "Instanz wählen",
-					"Push": "In den Vordergrund",
-					"Touch": "In den Vordergrund"
+					"Push": "In den Vordergrund (lang: Übersicht)",
+					"Touch": "In den Vordergrund",
+					"LongTouch": "Übersicht"
 				}
 			},
 			"States": [
@@ -410,7 +411,7 @@
 		{
 			"UUID": "com.visualdeck.vs.debug-dial",
 			"Name": "Debug-Übersicht (Dial)",
-			"Tooltip": "Position und Variablen beim Anhalten auf dem Touch-Display; Drücken kopiert den Wert.",
+			"Tooltip": "Position und Variablen beim Anhalten auf dem Touch-Display; Drücken kopiert den Wert, langes Drücken zeigt alles auf den Tasten.",
 			"Icon": "imgs/actions/debug-dial",
 			"Controllers": [
 				"Encoder"
@@ -419,8 +420,9 @@
 				"layout": "layouts/canvas.json",
 				"TriggerDescription": {
 					"Rotate": "Variablen durchblättern",
-					"Push": "Wert kopieren",
-					"Touch": "Zur Übersicht"
+					"Push": "Wert kopieren (lang: auf Tasten)",
+					"Touch": "Zur Position",
+					"LongTouch": "Auf Tasten zeigen"
 				}
 			},
 			"States": [

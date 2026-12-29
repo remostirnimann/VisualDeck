@@ -1,17 +1,18 @@
 // Instance switcher and debug overview actions.
 import streamDeck, {
 	type DialAction,
-	type DialDownEvent,
 	type DialRotateEvent,
+	type DialUpEvent,
 	type KeyAction,
 	type KeyDownEvent,
+	type KeyUpEvent,
 	type TouchTapEvent,
 	type WillAppearEvent,
 	type WillDisappearEvent,
 } from "@elgato/streamdeck";
-import type { DebugInfo, VsSnapshot } from "./catalog.ts";
+import type { VsSnapshot } from "./catalog.ts";
 import { renderDebugCanvas, renderInstanceCanvas, renderInstanceKey, renderLocationKey, renderVarKey } from "./panels.ts";
-import { hub, run, type Settings, StatefulAction, type VsAction } from "./runtime.ts";
+import { changes, hub, overview, run, type Settings, showLocation, StatefulAction, type VsAction } from "./runtime.ts";
 import { svgDataUrl } from "./icons.ts";
 
 /**
@@ -52,14 +53,14 @@ class InstanceKey extends SlotKey {
 		await this.setImage(action, renderInstanceKey(s.list[slot], slot));
 	}
 
-	override async onKeyDown(ev: KeyDownEvent): Promise<void> {
+	protected override async press(ev: KeyDownEvent): Promise<void> {
 		const inst = hub.snapshot.list[this.slotOf(ev.action)];
 		if (!inst) return void ev.action.showAlert();
 		if (await run(ev.action, hub.activate(inst.pid), `activate pid ${inst.pid}`)) await ev.action.showOk();
 	}
 }
 
-/** Stream Deck+ dial: rotate through instances, press or tap to bring the selected one to the front. */
+/** Stream Deck+ dial: rotate through instances, press or tap to bring the selected one to the front, hold for the overview. */
 class InstancesDial extends StatefulAction {
 	private readonly selected = new Map<string, number>();
 	private readonly idleTimers = new Map<string, NodeJS.Timeout>();
@@ -101,41 +102,25 @@ class InstancesDial extends StatefulAction {
 		const inst = s.list[this.indexFor(action, s)];
 		if (!inst) return void action.showAlert();
 		this.selected.delete(action.id);
+		overview.close(action.device.id);
 		await run(action, hub.activate(inst.pid), `activate pid ${inst.pid}`);
 	}
 
-	override async onDialDown(ev: DialDownEvent): Promise<void> {
+	protected override async press(ev: DialUpEvent): Promise<void> {
 		await this.activateSelected(ev.action);
 	}
 
+	protected override async longPress(action: VsAction): Promise<void> {
+		await this.toggleOverview(action, "instances");
+	}
+
 	override async onTouchTap(ev: TouchTapEvent): Promise<void> {
-		await this.activateSelected(ev.action);
+		if (ev.payload.hold) await this.toggleOverview(ev.action, "instances");
+		else await this.activateSelected(ev.action);
 	}
 }
 
 // ---------------------------------------------------------------- debug
-
-/** Remembers values from the previous break in the same method, to highlight changes (like VS does). */
-class ChangeTracker {
-	private lastKey = "";
-	private lastFunction?: string;
-	private previous = new Map<string, string>();
-	changed = new Set<string>();
-
-	update(info: DebugInfo | undefined): void {
-		if (!info) return;
-		const key = JSON.stringify(info);
-		if (key === this.lastKey) return;
-		this.lastKey = key;
-		const sameMethod = info.fullFunction === this.lastFunction;
-		this.changed = new Set(sameMethod ? info.vars.filter((v) => this.previous.has(v.name) && this.previous.get(v.name) !== v.value).map((v) => v.name) : []);
-		this.previous = new Map(info.vars.map((v) => [v.name, v.value]));
-		this.lastFunction = info.fullFunction;
-	}
-}
-
-const changes = new ChangeTracker();
-hub.on("state", (s) => changes.update(s.debugInfo));
 
 class DebugLocationKey extends StatefulAction {
 	constructor() {
@@ -148,9 +133,12 @@ class DebugLocationKey extends StatefulAction {
 	}
 
 	/** Brings VS to the front and shows the current statement. */
-	override async onKeyDown(ev: KeyDownEvent): Promise<void> {
-		await run(ev.action, hub.activate(), "activate");
-		if (hub.snapshot.debug === "break") await run(ev.action, hub.exec("Debug.ShowNextStatement"), "Debug.ShowNextStatement");
+	protected override async press(ev: KeyDownEvent | KeyUpEvent): Promise<void> {
+		await showLocation(ev.action);
+	}
+
+	protected override async longPress(action: VsAction): Promise<void> {
+		await this.toggleOverview(action, "debug");
 	}
 }
 
@@ -168,14 +156,14 @@ class DebugVarKey extends SlotKey {
 	}
 
 	/** Copies the value to the clipboard. */
-	override async onKeyDown(ev: KeyDownEvent): Promise<void> {
+	protected override async press(ev: KeyDownEvent): Promise<void> {
 		const v = hub.snapshot.debugInfo?.vars[this.slotOf(ev.action)];
 		if (!v) return void ev.action.showAlert();
 		if (await run(ev.action, hub.copy(v.value), "copy")) await ev.action.showOk();
 	}
 }
 
-/** Stream Deck+ dial: location first, then rotate through the variables; press copies the value. */
+/** Stream Deck+ dial: location first, then rotate through the variables; press copies the value, holding opens the overview. */
 class DebugDial extends StatefulAction {
 	private readonly index = new Map<string, number>();
 	private lastFunction?: string;
@@ -206,19 +194,20 @@ class DebugDial extends StatefulAction {
 		await this.render(ev.action, s);
 	}
 
-	override async onDialDown(ev: DialDownEvent): Promise<void> {
+	protected override async press(ev: DialUpEvent): Promise<void> {
 		const s = hub.snapshot;
 		const i = this.indexFor(ev.action, s);
-		if (i === 0) {
-			await run(ev.action, hub.activate(), "activate");
-			if (s.debug === "break") await run(ev.action, hub.exec("Debug.ShowNextStatement"), "Debug.ShowNextStatement");
-			return;
-		}
+		if (i === 0) return showLocation(ev.action);
 		const v = s.debugInfo?.vars[i - 1];
 		if (v) await run(ev.action, hub.copy(v.value), "copy");
 	}
 
+	protected override async longPress(action: VsAction): Promise<void> {
+		await this.toggleOverview(action, "debug");
+	}
+
 	override async onTouchTap(ev: TouchTapEvent): Promise<void> {
+		if (ev.payload.hold) return this.toggleOverview(ev.action, "debug");
 		this.index.set(ev.action.id, 0);
 		await this.render(ev.action, hub.snapshot);
 	}

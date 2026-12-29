@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Long press on the Status key or the instances dial shows all instances on the visible VisualDeck
+  keys; press one to bring it to the front.
+- Long press on the debug location key or the debug dial shows location and variables the same way.
+
 ## 0.3.2
 
 - The plugin now exits when the connection to Stream Deck is lost. Before, it could keep running and
