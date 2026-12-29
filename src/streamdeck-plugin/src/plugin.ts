@@ -1,3 +1,5 @@
+import { subscribe } from "node:diagnostics_channel";
+import type { Socket } from "node:net";
 import streamDeck, {
 	type DialAction,
 	type DialDownEvent,
@@ -162,6 +164,16 @@ streamDeck.actions.registerAction(new CustomCommandKey());
 streamDeck.actions.registerAction(new StatusKey());
 streamDeck.actions.registerAction(new VsDial());
 registerPanelActions();
+
+// Quit together with Stream Deck. The hub's server would otherwise keep the process alive and block the port
+// for the next start. The SDK does not report a closed connection, so watch the socket: the connection to
+// Stream Deck is the only outgoing one of this process (Visual Studio connects to the hub).
+subscribe("net.client.socket", (message) => {
+	(message as { socket: Socket }).socket.once("close", () => {
+		log.info("Connection to Stream Deck closed, exiting");
+		process.exit(0);
+	});
+});
 
 hub.start();
 void streamDeck.connect();
