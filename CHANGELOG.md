@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - Long press on the Status key or the instances dial shows all instances on the visible VisualDeck
   keys; press one to bring it to the front.
