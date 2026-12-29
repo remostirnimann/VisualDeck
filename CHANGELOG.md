@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.2
 
 - The plugin now exits when the connection to Stream Deck is lost. Before, it could keep running and
   block the port, so that a newly started plugin could not reach Visual Studio.
