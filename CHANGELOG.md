@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1
 
 - Instance switcher: the title is now the working folder instead of the solution, so several clones
   or worktrees of one repository can be told apart. Branch names use two lines.
