@@ -32,10 +32,10 @@ const debugInfo: DebugInfo = {
 };
 
 const list: VsSnapshot["list"] = [
-	{ pid: 1, solution: "Shop", repo: "contoso/shop", branch: "feature/checkout", debug: "break", build: "succeeded", active: true },
-	{ pid: 2, solution: "Infrastructure", repo: "contoso/infra-api", branch: "main", debug: "design", build: "idle", active: false },
-	{ pid: 3, solution: "WebPortal", repo: "contoso/web-portal", branch: "release/2.4", debug: "run", build: "succeeded", active: false },
-	{ pid: 4, solution: "Tools", repo: "contoso/dev-tools", branch: "main", debug: "design", build: "failed", active: false },
+	{ pid: 1, folder: "Shop Checkout", solution: "Shop", repo: "shop", branch: "feature/SHOP-446-checkout", debug: "break", build: "succeeded", active: true },
+	{ pid: 2, folder: "Shop Main", solution: "Shop", repo: "shop", branch: "main", debug: "design", build: "idle", active: false },
+	{ pid: 3, folder: "Shop Bugfix", solution: "Shop", repo: "shop", branch: "bugfix/SHOP-512-invoice-rounding", debug: "run", build: "succeeded", active: false },
+	{ pid: 4, folder: "dev-tools", solution: "Tools", repo: "dev-tools", branch: "main", debug: "design", build: "failed", active: false },
 ];
 
 const brk: VsSnapshot = {

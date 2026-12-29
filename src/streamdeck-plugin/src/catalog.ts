@@ -30,6 +30,8 @@ export interface InstanceInfo {
 	solution?: string;
 	repo?: string;
 	branch?: string;
+	/** Working folder name; includes the parent folder if several instances share the name. */
+	folder?: string;
 	debug: DebugMode;
 	build: BuildState;
 	/** This instance receives the commands. */

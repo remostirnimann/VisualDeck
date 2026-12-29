@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Instance switcher: the title is now the working folder instead of the solution, so several clones
+  or worktrees of one repository can be told apart. Branch names use two lines.
+- Gitflow prefixes (`feature/`, `bugfix/`, `hotfix/`, `release/`, `support/`) are shown as a colour
+  instead of text.
+
 ## 0.3.0
 
 - Stream Deck SDK 3 (`@elgato/streamdeck` 3.x); the plugin now runs on Node.js 24.

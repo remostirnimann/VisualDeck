@@ -23,6 +23,19 @@ function wrap(text: string, width: number, lines: number): string[] {
 	return out;
 }
 
+/** Like wrap(), but breaks after spaces and - _ . / where possible. */
+function wrapWords(value: string, width: number, lines: number): string[] {
+	const out: string[] = [];
+	let rest = value.trim();
+	while (rest.length > width && out.length < lines - 1) {
+		const cut = Math.max(...[" ", "-", "_", ".", "/"].map((c) => rest.lastIndexOf(c, width - 1))) + 1 || width;
+		out.push(rest.slice(0, cut).trim());
+		rest = rest.slice(cut).trim();
+	}
+	out.push(truncate(rest, width));
+	return out;
+}
+
 const text = (x: number, y: number, size: number, color: string, value: string, opts = "") =>
 	`<text x="${x}" y="${y}" ${FONT} font-size="${size}" fill="${color}" ${opts}>${esc(value)}</text>`;
 const center = (y: number, size: number, color: string, value: string, weight = 400) =>
@@ -66,22 +79,50 @@ export function renderStatusKey(s: VsSnapshot): string {
 
 // ---------------------------------------------------------------- instances
 
+/** The working folder is the title: solution and remote are identical for several clones of one repository. */
+function instanceNames(inst: InstanceInfo): { name: string; sub: string } {
+	const name = inst.folder ?? inst.solution ?? "Keine Mappe";
+	const sub = (inst.folder ? inst.solution : inst.repo) ?? "";
+	return { name, sub: sub.toLowerCase() === name.toLowerCase() ? "" : sub };
+}
+
+const BRANCH_COLOR = "#cdb4f5";
+/** Gitflow prefixes are shown as a colour instead of text. */
+const GITFLOW: [prefix: RegExp, color: string][] = [
+	[/^(feature|feat)\//i, "#6fd68b"],
+	[/^(bugfix|fix)\//i, "#ffb454"],
+	[/^hotfix\//i, "#ff7b72"],
+	[/^release\//i, "#6cb6ff"],
+	[/^support\//i, "#5fd4d0"],
+];
+
+/** "feature/ABC-123-dark-mode" -> "ABC-123-dark-mode" in the feature colour; other prefixes are kept. */
+function branchStyle(branch: string): { label: string; color: string } {
+	for (const [prefix, color] of GITFLOW) {
+		if (prefix.test(branch)) return { label: branch.replace(prefix, ""), color };
+	}
+	return { label: branch, color: BRANCH_COLOR };
+}
+
 export function renderInstanceKey(inst: InstanceInfo | undefined, slot: number): string {
 	if (!inst) {
 		return key(center(66, 34, "#3a3a44", String(slot + 1), 700) + center(104, 15, "#55555f", "frei"));
 	}
-	const name = inst.solution ?? "Keine Mappe";
+	const { name, sub } = instanceNames(inst);
 	const bar = inst.debug === "design" ? "#3b3b46" : MODE_COLOR[inst.debug];
-	const parts = [center(44, fit(name, 16, 20, 11), TEXT, truncate(name, 14), 700)];
-	if (inst.repo && inst.repo !== inst.solution) parts.push(center(70, 15, DIM, truncate(inst.repo, 16)));
+	// Up to two lines each for folder and branch: their ends are what tells clones apart.
+	const title = wrapWords(name, 12, 2);
+	const parts = title.map((l, i) => center((title.length > 1 ? 30 : 40) + i * 21, fit(l, 17, 20, 10), TEXT, l, 700));
+	if (sub) parts.push(center(70, 14, DIM, truncate(sub, 17)));
 	if (inst.branch) {
-		const b = truncate(inst.branch, 13);
-		const w = b.length * 7.6 + 18;
-		const x = 72 - w / 2;
-		parts.push(branchIcon(x, 84, COLORS.purple), text(x + 18, 97, 15, "#cdb4f5", b));
+		const { label, color } = branchStyle(inst.branch);
+		const lines = wrapWords(label, 15, 2);
+		const w = Math.max(...lines.map((l) => l.length)) * 7.4 + 17;
+		const x = Math.max(6, 72 - w / 2);
+		parts.push(branchIcon(x, 80, color), ...lines.map((l, i) => text(x + 17, 92 + i * 17, 14, color, l)));
 	}
 	const status = inst.active ? "ZIEL" : inst.debug === "design" ? "" : MODE_LABEL[inst.debug];
-	if (status) parts.push(center(128, 14, inst.active ? COLORS.blue : bar, status, 700));
+	if (status) parts.push(center(130, 14, inst.active ? COLORS.blue : bar, status, 700));
 	return key(parts.join(""), { bar, border: inst.active ? COLORS.blue : undefined });
 }
 
@@ -91,15 +132,19 @@ export function renderInstanceCanvas(list: InstanceInfo[], index: number): strin
 		parts.push(canvasText(100, 56, 15, DIM, "Kein VS verbunden", "middle"));
 	} else {
 		const inst = list[index];
+		const { name, sub } = instanceNames(inst);
 		const color = inst.debug === "design" ? "#3b3b46" : MODE_COLOR[inst.debug];
 		parts.push(
 			`<rect width="200" height="6" fill="${color}"/>`,
 			canvasText(8, 22, 12, DIM, `Instanz ${index + 1}/${list.length}`),
 			inst.active ? canvasText(192, 22, 12, COLORS.blue, "ZIEL", "end", 700) : "",
-			canvasText(8, 48, fit(inst.solution ?? "", 16, 19, 16), TEXT, truncate(inst.solution ?? "Keine Mappe", 19), "start", 700),
-			canvasText(8, 70, 13, DIM, truncate(inst.repo ?? "", 26)),
+			canvasText(8, 48, name.length > 18 ? 14 : fit(name, 16, 19, 14), TEXT, truncate(name, 22), "start", 700),
+			canvasText(8, 70, 13, DIM, truncate(sub, 26)),
 		);
-		if (inst.branch) parts.push(branchIcon(8, 80, COLORS.purple), canvasText(26, 92, 13, "#cdb4f5", truncate(inst.branch, 22)));
+		if (inst.branch) {
+			const { label, color } = branchStyle(inst.branch);
+			parts.push(branchIcon(8, 80, color), canvasText(26, 92, 13, color, truncate(label, 24)));
+		}
 		if (list.length > 1) parts.push(`<path d="M192 50 l-6 -6 M192 50 l-6 6" stroke="${DIM}" stroke-width="2"/>`);
 	}
 	return canvas(parts.join(""));

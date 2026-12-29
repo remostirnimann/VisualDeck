@@ -287,6 +287,11 @@ namespace VisualDeck.VisualStudio
             }).FileAndForget("VisualDeck/SendState");
         }
 
+        private static string SolutionFolder(string solutionPath)
+        {
+            return string.IsNullOrEmpty(solutionPath) ? null : System.IO.Path.GetDirectoryName(solutionPath);
+        }
+
         /// <summary>Git info for the solution (or the active document in "Open Folder" mode), cached for 3 s.</summary>
         private GitInfo Git(string solutionPath)
         {
@@ -347,7 +352,7 @@ namespace VisualDeck.VisualStudio
             }
 
             var git = Git(solutionPath);
-            return new { type = "state", debug, build = _buildState, solution, configuration, startup, repo = git?.Repo, branch = git?.Branch };
+            return new { type = "state", debug, build = _buildState, solution, configuration, startup, repo = git?.Repo, branch = git?.Branch, root = git?.Root ?? SolutionFolder(solutionPath) };
         }
     }
 }

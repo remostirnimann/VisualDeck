@@ -30,7 +30,7 @@ function preview(s: VsSnapshot): void {
 
 let last = "";
 hub.on("state", (s) => {
-	const list = s.list.map((i) => `${i.pid}:${i.solution}[${i.repo}@${i.branch}]${i.active ? "*" : ""}:${i.debug}`).join("  ");
+	const list = s.list.map((i) => `${i.pid}:${i.folder}:${i.solution}[${i.repo}@${i.branch}]${i.active ? "*" : ""}:${i.debug}`).join("  ");
 	if (list !== last) console.log("LIST", (last = list));
 	if (s.debugInfo) {
 		const d = s.debugInfo;
