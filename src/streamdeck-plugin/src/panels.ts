@@ -126,6 +126,17 @@ export function renderInstanceKey(inst: InstanceInfo | undefined, slot: number):
 	return key(parts.join(""), { bar, border: inst.active ? COLORS.blue : undefined });
 }
 
+/** Overview: closes it. */
+export function renderOverviewBackKey(): string {
+	return key(
+		`<path d="M88 40 L56 66 L88 92" fill="none" stroke="${TEXT}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` +
+			center(124, 18, DIM, "Zurück"),
+	);
+}
+
+/** Overview: key without an instance. */
+export const renderBlankKey = (): string => key("");
+
 export function renderInstanceCanvas(list: InstanceInfo[], index: number): string {
 	const parts: string[] = [];
 	if (list.length === 0) {

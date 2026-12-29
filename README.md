@@ -41,6 +41,19 @@ folder is shown as well. The current target has a blue frame.
 Gitflow prefixes are shown as a colour instead of text: `feature/` green, `bugfix/` orange,
 `hotfix/` red, `release/` blue and `support/` turquoise. Other branches are purple.
 
+### Long press: overview on the keys
+
+Hold a key or dial for half a second (or long-touch the touch strip above the dial) and all visible
+VisualDeck keys temporarily show an overview. No extra page or folder is needed.
+
+| Hold | Overview | Closes |
+| --- | --- | --- |
+| *Status* key or *VS Instances* dial | All instances; press one to bring it to the front | After a choice, with *Zurück*, or after 10 seconds |
+| *Debug location* key or *Debug overview* dial | Location and variables; press a variable to copy its value | With *Zurück*, by pressing the location, or when debugging ends |
+
+Holding the dial again closes the overview, too. Keys of other plugins stay as they are. The keys and
+dials in the table react to a short press on release; all other keys still react immediately.
+
 ### Debug overview
 
 ![Debug overview keys and dial](docs/images/debug.svg)
