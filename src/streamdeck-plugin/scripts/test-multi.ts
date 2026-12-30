@@ -6,18 +6,18 @@ import { VsHub } from "../src/vs-hub.ts";
 
 const seconds = Number(process.argv[2] ?? 120);
 const hub = new VsHub({ info: (...a) => console.log("  log:", ...a), warn: console.warn, error: console.error });
-let lastPid: number | undefined;
+let lastId: string | undefined;
 
 hub.on("state", async (s) => {
-	if (!s.connected || s.pid === lastPid) return;
-	lastPid = s.pid;
-	console.log(`TARGET pid ${s.pid} solution ${s.solution} (instances: ${s.instances})`);
-	const r = await hub.exec("Build.BuildSolution");
-	console.log(`BUILD sent to pid ${s.pid}: ${JSON.stringify(r)}`);
+	if (!s.connected || s.id === lastId) return;
+	lastId = s.id;
+	console.log(`TARGET ${s.id} solution ${s.solution} (instances: ${s.instances})`);
+	const r = await hub.run("build");
+	console.log(`BUILD sent to ${s.id}: ${JSON.stringify(r)}`);
 });
 hub.start();
 setTimeout(() => {
-	console.log(`FINAL target pid ${hub.snapshot.pid} solution ${hub.snapshot.solution}`);
+	console.log(`FINAL target ${hub.snapshot.id} solution ${hub.snapshot.solution}`);
 	hub.stop();
 	process.exit(0);
 }, seconds * 1000);

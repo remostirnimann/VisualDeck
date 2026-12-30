@@ -1,21 +1,28 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><link rel="stylesheet" href="pi.css"></head>
 <body>
-  <div class="row"><label for="preset">Vorlage</label>
+  <div class="row"><label for="preset">Preset</label>
     <select id="preset" data-setting="preset">
-      <option value="debug">Debug – Step Over / Out, Drücken = Step Into</option>
-      <option value="navigate">Navigation – Vor / Zurück, Drücken = Definition</option>
-      <option value="errors">Fehler – Nächster / Vorheriger, Drücken = Build</option>
-      <option value="tabs">Tabs – Nächster / Vorheriger, Drücken = Save All</option>
-      <option value="zoom">Zoom – + / −, Drücken = Zurücksetzen</option>
-      <option value="custom">Eigene Befehle …</option>
+      <option value="debug">Debug – Step Over / Out, press = Step Into</option>
+      <option value="navigate">Navigation – forward / back, press = definition</option>
+      <option value="errors">Errors – next / previous, press = build</option>
+      <option value="tabs">Tabs – next / previous, press = Save All</option>
+      <option value="zoom">Zoom – + / −, press = reset</option>
+      <option value="custom">Own commands …</option>
     </select></div>
   <div id="custom" class="hidden">
-    <div class="row"><label for="cw">Rechts drehen</label><input id="cw" type="text" list="commands" data-setting="cw"></div>
-    <div class="row"><label for="ccw">Links drehen</label><input id="ccw" type="text" list="commands" data-setting="ccw"></div>
-    <div class="row"><label for="push">Drücken</label><input id="push" type="text" list="commands" data-setting="push"></div>
-    <div class="row"><label for="touch">Antippen</label><input id="touch" type="text" list="commands" data-setting="touch" placeholder="wie Drücken"></div>
-    <div class="row"><label for="focusEditor">Editor</label><label><input id="focusEditor" type="checkbox" data-setting="focusEditor"> vorher den Editor aktivieren</label></div>
+    <div class="head">Visual Studio</div>
+    <div class="row"><label for="cw">Rotate right</label><input id="cw" type="text" list="commands" data-setting="cw"></div>
+    <div class="row"><label for="ccw">Rotate left</label><input id="ccw" type="text" list="commands" data-setting="ccw"></div>
+    <div class="row"><label for="push">Press</label><input id="push" type="text" list="commands" data-setting="push"></div>
+    <div class="row"><label for="touch">Touch</label><input id="touch" type="text" list="commands" data-setting="touch" placeholder="same as press"></div>
+    <div class="head">VS Code</div>
+    <div class="row"><label for="cw.vscode">Rotate right</label><input id="cw.vscode" type="text" list="commands-vscode" data-setting="cw.vscode"></div>
+    <div class="row"><label for="ccw.vscode">Rotate left</label><input id="ccw.vscode" type="text" list="commands-vscode" data-setting="ccw.vscode"></div>
+    <div class="row"><label for="push.vscode">Press</label><input id="push.vscode" type="text" list="commands-vscode" data-setting="push.vscode"></div>
+    <div class="row"><label for="touch.vscode">Touch</label><input id="touch.vscode" type="text" list="commands-vscode" data-setting="touch.vscode" placeholder="same as press"></div>
+    <div class="head">Behavior</div>
+    <div class="row"><label for="focusEditor">Editor</label><label><input id="focusEditor" type="checkbox" data-setting="focusEditor"> focus the editor first</label></div>
   </div>
   <datalist id="commands">
   <option value="Debug.Start"><option value="Debug.StartWithoutDebugging"><option value="Debug.StepInto"><option value="Debug.StepOver"><option value="Debug.StepOut">
@@ -26,6 +33,16 @@
   <option value="View.QuickActions"><option value="View.NavigateBackward"><option value="View.NavigateForward"><option value="View.NextError"><option value="View.PreviousError">
   <option value="View.ErrorList"><option value="View.Output"><option value="View.SolutionExplorer"><option value="View.Terminal"><option value="View.ZoomIn"><option value="View.ZoomOut"><option value="View.ZoomReset">
   <option value="Window.NextDocumentWindow"><option value="Window.PreviousDocumentWindow"><option value="Window.CloseDocumentWindow"><option value="File.SaveAll"><option value="TestExplorer.RunAllTests">
+</datalist>
+  <datalist id="commands-vscode">
+  <option value="workbench.action.showCommands"><option value="workbench.action.quickOpen"><option value="workbench.action.gotoSymbol"><option value="workbench.action.showAllSymbols"><option value="editor.action.revealDefinition">
+  <option value="editor.action.goToReferences"><option value="editor.action.rename"><option value="editor.action.quickFix"><option value="editor.action.formatDocument"><option value="editor.action.commentLine">
+  <option value="editor.action.blockComment"><option value="editor.action.organizeImports"><option value="workbench.action.debug.start"><option value="workbench.action.debug.run"><option value="workbench.action.debug.continue">
+  <option value="workbench.action.debug.stepOver"><option value="workbench.action.debug.stepInto"><option value="workbench.action.debug.stepOut"><option value="workbench.action.debug.stop"><option value="editor.debug.action.toggleBreakpoint">
+  <option value="editor.debug.action.runToCursor"><option value="workbench.action.tasks.build"><option value="workbench.action.tasks.test"><option value="workbench.action.tasks.runTask"><option value="testing.runAll">
+  <option value="testing.debugAtCursor"><option value="workbench.action.terminal.toggleTerminal"><option value="workbench.view.explorer"><option value="workbench.view.scm"><option value="workbench.view.debug">
+  <option value="workbench.actions.view.problems"><option value="workbench.action.nextEditor"><option value="workbench.action.previousEditor"><option value="workbench.action.closeActiveEditor"><option value="workbench.action.navigateBack">
+  <option value="workbench.action.navigateForward"><option value="workbench.action.toggleSidebarVisibility"><option value="workbench.action.files.saveAll"><option value="git.pull"><option value="git.push">
 </datalist>
   <script>window.onSettingsLoaded = (s) => document.getElementById("custom").classList.toggle("hidden", s.preset !== "custom");</script>
   <script src="pi.js"></script>

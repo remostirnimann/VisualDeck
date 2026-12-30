@@ -1,0 +1,5 @@
+{
+  "enabled": "Połącz z wtyczką VisualDeck w oprogramowaniu Stream Deck.",
+  "port": "Port TCP wtyczki VisualDeck na tym komputerze.",
+  "description": "Steruj VS Code za pomocą Elgato Stream Deck: debugowanie, kompilacja, edytor, przełącznik instancji i podgląd debugowania."
+}

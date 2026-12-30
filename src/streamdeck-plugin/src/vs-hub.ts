@@ -1,8 +1,9 @@
 import { EventEmitter } from "node:events";
 import net from "node:net";
-import type { BuildState, DebugInfo, DebugMode, InstanceInfo, VsSnapshot } from "./catalog.ts";
+import { type ActionId, type BuildState, type DebugInfo, type DebugMode, type InstanceInfo, VISUAL_STUDIO, VS_COMMANDS, type VsSnapshot } from "./catalog.ts";
+import { allowForeground } from "./foreground.ts";
 
-/** TCP port the plugin listens on (loopback only). Must match the VS extension option. */
+/** TCP port the plugin listens on (loopback only). Must match the option of the IDE extensions. */
 export const DEFAULT_PORT = 39217;
 
 export interface ExecResult {
@@ -20,11 +21,14 @@ interface ClientState {
 	branch?: string;
 	/** Working folder (Git root, otherwise the solution folder). */
 	root?: string;
+	actions?: string[];
 }
 
 class VsClient {
-	pid = 0;
-	version = "";
+	/** Unique per window; empty until the client has introduced itself. */
+	id = "";
+	app = VISUAL_STUDIO;
+	appName = "";
 	lastFocus = 0;
 	state: ClientState = { debug: "design", build: "idle" };
 	debugInfo?: DebugInfo;
@@ -71,7 +75,7 @@ export function folderLabels(roots: (string | undefined)[]): (string | undefined
 type Logger = { info(...a: unknown[]): void; warn(...a: unknown[]): void; error(...a: unknown[]): void };
 
 /**
- * Accepts connections from Visual Studio instances running the VisualDeck extension.
+ * Accepts connections from IDE windows running a VisualDeck extension (protocol: docs/protocol.md).
  * Commands are routed to the instance that was focused most recently.
  */
 export class VsHub extends EventEmitter<{ state: [VsSnapshot] }> {
@@ -85,6 +89,7 @@ export class VsHub extends EventEmitter<{ state: [VsSnapshot] }> {
 
 	constructor(private readonly log: Logger) {
 		super();
+		this.setMaxListeners(0); // One listener per action class.
 	}
 
 	start(port = DEFAULT_PORT): void {
@@ -102,14 +107,14 @@ export class VsHub extends EventEmitter<{ state: [VsSnapshot] }> {
 		socket.setNoDelay(true);
 		const client = new VsClient(socket, Date.now());
 		this.clients.add(client);
-		this.log.info(`VS connected from ${socket.remoteAddress}:${socket.remotePort}`);
+		this.log.info(`IDE connected from ${socket.remoteAddress}:${socket.remotePort}`);
 		// The extension only talks to a server that identifies itself as VisualDeck.
 		client.send({ type: "welcome", app: "visualdeck", protocol: 1 });
 
 		socket.on("data", (chunk: string) => client.feed(chunk, (msg) => this.handle(client, msg)));
 		const drop = () => {
 			if (!this.clients.delete(client)) return;
-			this.log.info(`VS disconnected (pid ${client.pid})`);
+			this.log.info(`IDE disconnected (${client.id})`);
 			this.publish();
 		};
 		socket.on("close", drop);
@@ -120,14 +125,15 @@ export class VsHub extends EventEmitter<{ state: [VsSnapshot] }> {
 	private handle(client: VsClient, msg: any): void {
 		switch (msg?.type) {
 			case "hello":
-				client.pid = msg.pid ?? 0;
-				client.version = msg.version ?? "";
-				this.log.info(`VS hello: pid ${client.pid}, version ${client.version}`);
+				client.app = msg.app || VISUAL_STUDIO;
+				client.appName = msg.name || (client.app === VISUAL_STUDIO ? "Visual Studio" : client.app);
+				client.id = msg.id || `${client.app}-${msg.pid}`;
+				this.log.info(`Hello from ${client.appName} ${msg.version ?? ""} (${client.id})`);
 				break;
 			case "state":
 				// An instance that just hit a breakpoint/exception becomes the target: that is where the
 				// user's attention goes (VS also brings itself to the front at that moment).
-				if (msg.debug === "break" && client.state.debug !== "break" && client.pid > 0) {
+				if (msg.debug === "break" && client.state.debug !== "break" && client.id) {
 					client.lastFocus = Date.now();
 				}
 				client.state = {
@@ -139,6 +145,7 @@ export class VsHub extends EventEmitter<{ state: [VsSnapshot] }> {
 					repo: msg.repo || undefined,
 					branch: msg.branch || undefined,
 					root: msg.root || undefined,
+					actions: Array.isArray(msg.actions) ? msg.actions : undefined,
 				};
 				if (client.state.debug === "design") client.debugInfo = undefined;
 				break;
@@ -146,10 +153,10 @@ export class VsHub extends EventEmitter<{ state: [VsSnapshot] }> {
 				client.debugInfo = msg.cleared ? undefined : (msg as DebugInfo);
 				break;
 			case "focus":
-				// VS sends when it was last activated (Unix ms); both run on the same machine.
+				// The IDE sends when it was last activated (Unix ms); both run on the same machine.
 				// Never go backwards: a "break" may already have made this instance the target.
 				client.lastFocus = Math.max(client.lastFocus, typeof msg.lastActive === "number" ? msg.lastActive : Date.now());
-				this.log.info(`VS focus: pid ${client.pid}`);
+				this.log.info(`Focus: ${client.id}`);
 				break;
 			case "result": {
 				const p = this.pending.get(msg.id);
@@ -164,7 +171,7 @@ export class VsHub extends EventEmitter<{ state: [VsSnapshot] }> {
 		this.publish();
 	}
 
-	/** The VS instance that receives commands. */
+	/** The instance that receives commands. */
 	private get active(): VsClient | undefined {
 		let best: VsClient | undefined;
 		for (const c of this.clients) {
@@ -176,15 +183,17 @@ export class VsHub extends EventEmitter<{ state: [VsSnapshot] }> {
 	get snapshot(): VsSnapshot {
 		const c = this.active;
 		if (!c) return { connected: false, debug: "offline", build: "idle", instances: 0, list: [] };
-		return { connected: true, instances: this.clients.size, pid: c.pid, ...c.state, list: this.list(c), debugInfo: c.debugInfo };
+		return { connected: true, instances: this.clients.size, id: c.id, app: c.app, ...c.state, list: this.list(c), debugInfo: c.debugInfo };
 	}
 
 	/** All connected instances in a stable order (by connection time), so slots don't jump around. */
 	private list(active: VsClient): InstanceInfo[] {
-		const clients = [...this.clients].filter((c) => c.pid > 0).sort((a, b) => a.connectedAt - b.connectedAt);
+		const clients = [...this.clients].filter((c) => c.id).sort((a, b) => a.connectedAt - b.connectedAt);
 		const folders = folderLabels(clients.map((c) => c.state.root));
 		return clients.map((c, i) => ({
-			pid: c.pid,
+			id: c.id,
+			app: c.app,
+			appName: c.appName,
 			solution: c.state.solution,
 			repo: c.state.repo,
 			branch: c.state.branch,
@@ -214,30 +223,38 @@ export class VsHub extends EventEmitter<{ state: [VsSnapshot] }> {
 		this.emit("state", snap);
 	}
 
-	/** Executes a Visual Studio command (e.g. "Debug.StepOver") in the active instance. */
+	/** Runs a neutral action (e.g. "step-over") in the active instance. */
+	run(action: ActionId, focusEditor = false): Promise<ExecResult> {
+		if (this.active?.app === VISUAL_STUDIO) return this.exec(VS_COMMANDS[action], "", focusEditor);
+		return this.request({ type: "exec", action, focusEditor });
+	}
+
+	/** Executes a command of the active IDE by its own name (e.g. "Debug.StepOver" in Visual Studio). */
 	exec(command: string, args = "", focusEditor = false): Promise<ExecResult> {
 		return this.request({ type: "exec", command, args, focusEditor });
 	}
 
-	/** Brings a Visual Studio window to the foreground (default: the active instance). */
-	activate(pid?: number): Promise<ExecResult> {
-		const client = pid === undefined ? this.active : [...this.clients].find((c) => c.pid === pid);
+	/** Brings an IDE window to the foreground (default: the active instance). */
+	async activate(id?: string): Promise<ExecResult> {
+		const client = id === undefined ? this.active : [...this.clients].find((c) => c.id === id);
+		// The Visual Studio extension gets to the front on its own.
+		if (client && client.app !== VISUAL_STUDIO) await allowForeground(this.log);
 		return this.request({ type: "activate" }, client);
 	}
 
-	/** Copies text to the clipboard (done by VS, which has a proper Unicode clipboard API). */
+	/** Copies text to the clipboard (done by the IDE, which has a proper Unicode clipboard API). */
 	copy(text: string): Promise<ExecResult> {
 		return this.request({ type: "copy", text });
 	}
 
 	private request(body: object, target?: VsClient): Promise<ExecResult> {
 		const client = target ?? this.active;
-		if (!client) return Promise.resolve({ ok: false, error: "Visual Studio ist nicht verbunden." });
+		if (!client) return Promise.resolve({ ok: false, error: "No IDE connected" });
 		const id = this.nextId++;
 		return new Promise((resolve) => {
 			const timer = setTimeout(() => {
 				this.pending.delete(id);
-				resolve({ ok: false, error: "Zeitüberschreitung" });
+				resolve({ ok: false, error: "Timeout" });
 			}, 10000);
 			this.pending.set(id, { resolve, timer });
 			client.send({ ...body, id });

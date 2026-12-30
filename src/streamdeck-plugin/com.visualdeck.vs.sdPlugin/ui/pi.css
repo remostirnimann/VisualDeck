@@ -7,3 +7,4 @@ input[type=text]:focus, select:focus { outline: none; border-color: #4aa3ff; }
 .hint { margin: 2px 0 6px 100px; color: #808080; line-height: 1.35; }
 .hidden { display: none; }
 code { color: #b9d7ff; }
+.head { margin: 12px 0 4px; padding-bottom: 3px; border-bottom: 1px solid #444; color: #b0b0b0; font-weight: 600; }

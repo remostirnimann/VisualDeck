@@ -1,0 +1,106 @@
+{
+	"Description": "IDE の拡張機能を通じて Visual Studio と VS Code (デバッグ、ビルド、エディター) を操作します。キーボードのエミュレーションは使いません。インスタンスの切り替えとデバッグの概要表示付き。",
+	"com.visualdeck.vs.status": {
+		"Name": "ステータス",
+		"Tooltip": "ソリューションとデバッグの状態を表示します。押すと IDE を前面に表示し、長押しするとすべてのインスタンスをキーに表示します。"
+	},
+	"com.visualdeck.vs.run": {
+		"Tooltip": "デバッグを開始します。停止中は続行し、実行中は一時停止します。"
+	},
+	"com.visualdeck.vs.run-nodebug": {
+		"Tooltip": "デバッグなしで開始します (Ctrl+F5)。"
+	},
+	"com.visualdeck.vs.step-into": {
+		"Tooltip": "ステップ インします (F11)。"
+	},
+	"com.visualdeck.vs.step-over": {
+		"Tooltip": "ステップ オーバーします (F10)。"
+	},
+	"com.visualdeck.vs.step-out": {
+		"Tooltip": "ステップ アウトします (Shift+F11)。"
+	},
+	"com.visualdeck.vs.stop": {
+		"Tooltip": "デバッグを停止します (Shift+F5)。"
+	},
+	"com.visualdeck.vs.restart": {
+		"Tooltip": "デバッグを再起動します (Ctrl+Shift+F5)。実行中でなければ開始します。"
+	},
+	"com.visualdeck.vs.hot-reload": {
+		"Tooltip": "コードの変更を適用します (Alt+F10)。"
+	},
+	"com.visualdeck.vs.breakpoint": {
+		"Tooltip": "現在の行のブレークポイントを切り替えます (F9)。"
+	},
+	"com.visualdeck.vs.build": {
+		"Tooltip": "ソリューションをビルドします。ビルド中はキャンセルします。"
+	},
+	"com.visualdeck.vs.rebuild": {
+		"Tooltip": "ソリューションをリビルドします。"
+	},
+	"com.visualdeck.vs.format": {
+		"Tooltip": "ドキュメントをフォーマットします (Ctrl+K, Ctrl+D)。"
+	},
+	"com.visualdeck.vs.toggle-comment": {
+		"Tooltip": "行コメントを切り替えます (Ctrl+K, Ctrl+/)。"
+	},
+	"com.visualdeck.vs.comment": {
+		"Tooltip": "選択範囲をコメントにします (Ctrl+K, Ctrl+C)。"
+	},
+	"com.visualdeck.vs.uncomment": {
+		"Tooltip": "選択範囲のコメントを解除します (Ctrl+K, Ctrl+U)。"
+	},
+	"com.visualdeck.vs.save-all": {
+		"Tooltip": "すべてのファイルを保存します (Ctrl+Shift+S)。"
+	},
+	"com.visualdeck.vs.command": {
+		"Name": "VS コマンド",
+		"Tooltip": "Visual Studio または VS Code の任意のコマンドを実行します (例: Edit.GoToDefinition)。"
+	},
+	"com.visualdeck.vs.dial": {
+		"Name": "VS ダイヤル",
+		"Tooltip": "プリセット付きダイヤル: デバッグ、ナビゲーション、エラー、タブ、ズーム、または独自のコマンド。",
+		"Encoder": {
+			"TriggerDescription": {
+				"Rotate": "Step Over / Step Out",
+				"Push": "Step Into",
+				"Touch": "Continue"
+			}
+		}
+	},
+	"com.visualdeck.vs.instance": {
+		"Name": "VS インスタンス",
+		"Tooltip": "接続中の Visual Studio または VS Code のウィンドウをフォルダーとブランチ付きで表示します。複数置くと自動で番号が付きます (フォルダー内への配置がおすすめ)。押すとウィンドウを前面に表示します。"
+	},
+	"com.visualdeck.vs.debug-location": {
+		"Name": "デバッグ: 位置",
+		"Tooltip": "デバッガーの停止時にメソッド、行、ファイル、または例外を表示します。押すと IDE で現在のステートメントに移動します。"
+	},
+	"com.visualdeck.vs.debug-var": {
+		"Name": "デバッグ: 変数",
+		"Tooltip": "変数 (名前、値、型) を表示します。複数置くと自動で番号が付きます。現在の行の変数が先頭 (青い点)、変更された値はオレンジ色です。押すと値をコピーします。"
+	},
+	"com.visualdeck.vs.instances-dial": {
+		"Name": "VS インスタンス (ダイヤル)",
+		"Tooltip": "回して接続中のインスタンスを選びます。押すと前面に表示し、長押しするとすべてをキーに表示します。",
+		"Encoder": {
+			"TriggerDescription": {
+				"Rotate": "インスタンスを選択",
+				"Push": "前面に表示 (長押し: 一覧)",
+				"Touch": "前面に表示",
+				"LongTouch": "一覧"
+			}
+		}
+	},
+	"com.visualdeck.vs.debug-dial": {
+		"Name": "デバッグの概要 (ダイヤル)",
+		"Tooltip": "デバッガーの停止時に位置と変数をタッチ ディスプレイに表示します。押すと値をコピーし、長押しするとすべてをキーに表示します。",
+		"Encoder": {
+			"TriggerDescription": {
+				"Rotate": "変数を順に表示",
+				"Push": "値をコピー (長押し: キーに表示)",
+				"Touch": "位置に移動",
+				"LongTouch": "キーに表示"
+			}
+		}
+	}
+}

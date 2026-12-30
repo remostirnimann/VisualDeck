@@ -1,0 +1,105 @@
+{
+	"Description": "Controla Visual Studio y VS Code (depuración, compilación, editor) mediante extensiones del IDE, sin emular el teclado. Incluye selector de instancias y resumen de depuración.",
+	"com.visualdeck.vs.status": {
+		"Name": "Estado",
+		"Tooltip": "Muestra la solución y el estado de depuración; al pulsar trae el IDE al frente, al mantener pulsado muestra todas las instancias en las teclas."
+	},
+	"com.visualdeck.vs.run": {
+		"Tooltip": "Inicia la depuración, continúa si está en pausa y pausa si se está ejecutando."
+	},
+	"com.visualdeck.vs.run-nodebug": {
+		"Tooltip": "Inicia sin depurador (Ctrl+F5)."
+	},
+	"com.visualdeck.vs.step-into": {
+		"Tooltip": "Entra en el método (F11)."
+	},
+	"com.visualdeck.vs.step-over": {
+		"Tooltip": "Ejecuta la instrucción sin entrar en el método (F10)."
+	},
+	"com.visualdeck.vs.step-out": {
+		"Tooltip": "Sale del método (Shift+F11)."
+	},
+	"com.visualdeck.vs.stop": {
+		"Tooltip": "Detiene la depuración (Shift+F5)."
+	},
+	"com.visualdeck.vs.restart": {
+		"Tooltip": "Reinicia la depuración (Ctrl+Shift+F5) o la inicia si no hay ninguna en curso."
+	},
+	"com.visualdeck.vs.hot-reload": {
+		"Tooltip": "Aplica los cambios de código (Alt+F10)."
+	},
+	"com.visualdeck.vs.breakpoint": {
+		"Tooltip": "Activa o desactiva un punto de interrupción en la línea actual (F9)."
+	},
+	"com.visualdeck.vs.build": {
+		"Tooltip": "Compila la solución; cancela si hay una compilación en curso."
+	},
+	"com.visualdeck.vs.rebuild": {
+		"Tooltip": "Recompila la solución."
+	},
+	"com.visualdeck.vs.format": {
+		"Tooltip": "Da formato al documento (Ctrl+K, Ctrl+D)."
+	},
+	"com.visualdeck.vs.toggle-comment": {
+		"Tooltip": "Activa o desactiva el comentario de línea (Ctrl+K, Ctrl+/)."
+	},
+	"com.visualdeck.vs.comment": {
+		"Tooltip": "Convierte la selección en comentario (Ctrl+K, Ctrl+C)."
+	},
+	"com.visualdeck.vs.uncomment": {
+		"Tooltip": "Quita el comentario de la selección (Ctrl+K, Ctrl+U)."
+	},
+	"com.visualdeck.vs.save-all": {
+		"Tooltip": "Guarda todos los archivos (Ctrl+Shift+S)."
+	},
+	"com.visualdeck.vs.command": {
+		"Name": "Comando de VS",
+		"Tooltip": "Ejecuta cualquier comando de Visual Studio o VS Code (p. ej., Edit.GoToDefinition)."
+	},
+	"com.visualdeck.vs.dial": {
+		"Tooltip": "Dial con ajustes predefinidos: depuración, navegación, errores, pestañas, zoom o comandos propios.",
+		"Encoder": {
+			"TriggerDescription": {
+				"Rotate": "Step Over / Step Out",
+				"Push": "Step Into",
+				"Touch": "Continue"
+			}
+		}
+	},
+	"com.visualdeck.vs.instance": {
+		"Name": "Instancia de VS",
+		"Tooltip": "Muestra una ventana conectada de Visual Studio o VS Code con carpeta y rama. Varias teclas se numeran solas (mejor en una carpeta). Al pulsar trae la ventana al frente."
+	},
+	"com.visualdeck.vs.debug-location": {
+		"Name": "Depuración: posición",
+		"Tooltip": "Método, línea y archivo, o la excepción, cuando el depurador se detiene. Al pulsar salta a la instrucción actual en el IDE."
+	},
+	"com.visualdeck.vs.debug-var": {
+		"Name": "Depuración: variable",
+		"Tooltip": "Muestra una variable (nombre, valor, tipo); varias teclas se numeran solas. Primero las variables de la línea actual (punto azul); los valores modificados, en naranja. Al pulsar copia el valor."
+	},
+	"com.visualdeck.vs.instances-dial": {
+		"Name": "Instancias de VS (dial)",
+		"Tooltip": "Gira para recorrer las instancias conectadas; pulsa para traer la elegida al frente, mantén pulsado para ver todas en las teclas.",
+		"Encoder": {
+			"TriggerDescription": {
+				"Rotate": "Elegir instancia",
+				"Push": "Traer al frente (mantener: resumen)",
+				"Touch": "Traer al frente",
+				"LongTouch": "Resumen"
+			}
+		}
+	},
+	"com.visualdeck.vs.debug-dial": {
+		"Name": "Resumen de depuración (dial)",
+		"Tooltip": "Posición y variables en la pantalla táctil cuando el depurador se detiene; pulsa para copiar el valor, mantén pulsado para verlo todo en las teclas.",
+		"Encoder": {
+			"TriggerDescription": {
+				"Rotate": "Recorrer variables",
+				"Push": "Copiar valor (mantener: en teclas)",
+				"Touch": "Ir a la posición",
+				"LongTouch": "Mostrar en teclas"
+			}
+		}
+	}
+}

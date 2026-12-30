@@ -56,7 +56,7 @@ class InstanceKey extends SlotKey {
 	protected override async press(ev: KeyDownEvent): Promise<void> {
 		const inst = hub.snapshot.list[this.slotOf(ev.action)];
 		if (!inst) return void ev.action.showAlert();
-		if (await run(ev.action, hub.activate(inst.pid), `activate pid ${inst.pid}`)) await ev.action.showOk();
+		if (await run(ev.action, hub.activate(inst.id), `activate ${inst.id}`)) await ev.action.showOk();
 	}
 }
 
@@ -103,7 +103,7 @@ class InstancesDial extends StatefulAction {
 		if (!inst) return void action.showAlert();
 		this.selected.delete(action.id);
 		overview.close(action.device.id);
-		await run(action, hub.activate(inst.pid), `activate pid ${inst.pid}`);
+		await run(action, hub.activate(inst.id), `activate ${inst.id}`);
 	}
 
 	protected override async press(ev: DialUpEvent): Promise<void> {
@@ -132,7 +132,7 @@ class DebugLocationKey extends StatefulAction {
 		await this.setImage(action, renderLocationKey(s));
 	}
 
-	/** Brings VS to the front and shows the current statement. */
+	/** Brings the IDE to the front and shows the current statement. */
 	protected override async press(ev: KeyDownEvent | KeyUpEvent): Promise<void> {
 		await showLocation(ev.action);
 	}

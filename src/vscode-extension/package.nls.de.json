@@ -1,0 +1,5 @@
+{
+  "enabled": "Mit dem VisualDeck-Plugin der Stream-Deck-Software verbinden.",
+  "port": "TCP-Port des VisualDeck-Plugins auf diesem Computer.",
+  "description": "VS Code mit einem Elgato Stream Deck steuern: Debugging, Build, Editor, Instanz-Umschalter und Debug-Übersicht."
+}

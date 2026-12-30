@@ -8,7 +8,7 @@ import type { VsHub } from "./vs-hub.ts";
 
 export type OverviewKind = "instances" | "debug";
 /** What a key stands for while an overview is open. */
-type Cell = { type: "instance"; slot: number; pid: number } | { type: "location" } | { type: "var"; slot: number } | { type: "back" } | { type: "blank" };
+type Cell = { type: "instance"; slot: number; id: string } | { type: "location" } | { type: "var"; slot: number } | { type: "back" } | { type: "blank" };
 type KeyRef = { id: string; device: { id: string } };
 
 /** The instance overview closes by itself; the debug overview stays until it is closed or debugging ends. */
@@ -72,7 +72,7 @@ export class Overview extends EventEmitter<{ change: [] }> {
 			if (slot === 0) return { type: "location" };
 			return s.debugInfo?.vars[slot - 1] ? { type: "var", slot: slot - 1 } : { type: "blank" };
 		}
-		if (s.list[slot]) return { type: "instance", slot, pid: s.list[slot].pid };
+		if (s.list[slot]) return { type: "instance", slot, id: s.list[slot].id };
 		return { type: slot === s.list.length ? "back" : "blank" };
 	}
 

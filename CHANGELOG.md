@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+
+- **VS Code** is supported through its own extension: debugging, build task, editor commands, instance
+  switcher and debug overview, also for WSL and SSH windows. Visual Studio and VS Code can be used
+  side by side.
+- Custom command keys and dials can hold separate commands for Visual Studio and VS Code.
+- The protocol is documented in `docs/protocol.md`, so extensions for other IDEs can use the same keys.
+- Ten languages: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish and
+  Japanese. The texts were German only before.
+- In the Visual Studio extension only the texts changed; an installed version from 0.3.1 on keeps working.
+
 ## 0.4.0
 
 - Long press on the Status key or the instances dial shows all instances on the visible VisualDeck

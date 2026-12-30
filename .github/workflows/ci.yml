@@ -8,7 +8,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: Version to stamp into both packages (major.minor.patch)
+        description: Version to stamp into all packages (major.minor.patch)
         type: string
         required: false
 
@@ -67,6 +67,46 @@ jobs:
         with:
           name: streamdeck-plugin
           path: dist/*.streamDeckPlugin
+          if-no-files-found: error
+
+  vscode-extension:
+    name: VS Code extension
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/vscode-extension
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/vscode-extension/package-lock.json
+
+      - name: Set version
+        if: inputs.version != ''
+        working-directory: .
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/set-version.mjs "$VERSION"
+
+      - run: npm ci
+
+      - name: Build (typecheck, bundle)
+        run: npm run build
+
+      - name: Pack
+        run: |
+          mkdir -p ../../dist
+          npm run pack
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vscode-extension
+          path: dist/visualdeck-vscode.vsix
           if-no-files-found: error
 
   vs-extension:

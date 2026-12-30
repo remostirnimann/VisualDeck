@@ -23,6 +23,19 @@ updates:
       - dependency-name: "@elgato/streamdeck"
         update-types: [version-update:semver-major]
 
+  - package-ecosystem: npm
+    directory: /src/vscode-extension
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # The types define the oldest supported VS Code (engines.vscode) and its Node.js; raise them deliberately.
+      - dependency-name: "@types/vscode"
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+
   - package-ecosystem: nuget
     directory: /src/VisualDeck.VisualStudio
     schedule:

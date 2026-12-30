@@ -45,19 +45,19 @@ namespace VisualDeck.VisualStudio
 
     public sealed class OptionsPage : DialogPage
     {
-        [Category("Verbindung")]
-        [DisplayName("Aktiviert")]
-        [Description("Verbindung zum VisualDeck Stream-Deck-Plugin herstellen.")]
+        [LocalCategory(TextId.Connection)]
+        [LocalName(TextId.Enabled)]
+        [LocalDescription(TextId.EnabledInfo)]
         public bool Enabled { get; set; } = true;
 
-        [Category("Verbindung")]
+        [LocalCategory(TextId.Connection)]
         [DisplayName("Host")]
-        [Description("Rechner, auf dem die Stream-Deck-Software läuft (normalerweise 127.0.0.1).")]
+        [LocalDescription(TextId.HostInfo)]
         public string Host { get; set; } = "127.0.0.1";
 
-        [Category("Verbindung")]
+        [LocalCategory(TextId.Connection)]
         [DisplayName("Port")]
-        [Description("TCP-Port des VisualDeck-Plugins (Standard 39217, nicht 28196: den belegt die Stream-Deck-Software selbst).")]
+        [LocalDescription(TextId.PortInfo)]
         public int Port { get; set; } = 39217;
     }
 }

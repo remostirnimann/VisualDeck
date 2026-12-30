@@ -1,0 +1,5 @@
+{
+  "enabled": "Stream Deck yazılımındaki VisualDeck eklentisine bağlan.",
+  "port": "Bu bilgisayardaki VisualDeck eklentisinin TCP bağlantı noktası.",
+  "description": "VS Code'u Elgato Stream Deck ile yönetin: hata ayıklama, derleme, düzenleyici, örnek değiştirici ve hata ayıklama özeti."
+}

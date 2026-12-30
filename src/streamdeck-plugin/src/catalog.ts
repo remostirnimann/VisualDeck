@@ -1,8 +1,51 @@
 // Single source of truth for all actions: used by the plugin at runtime and by
 // scripts/build-assets.ts to generate manifest.json and the static images.
+import { t, type TextId } from "./i18n.ts";
 import type { IconName } from "./icons.ts";
 
 export const PLUGIN_UUID = "com.visualdeck.vs";
+
+/** Client id of the Visual Studio extension. It does not send one, so this is also the default. */
+export const VISUAL_STUDIO = "visualstudio";
+
+/**
+ * Neutral actions and the Visual Studio commands behind them. Other IDE extensions receive the neutral name
+ * and map it themselves (see docs/protocol.md); Visual Studio is addressed with its own command names.
+ */
+export const VS_COMMANDS = {
+	start: "Debug.Start",
+	continue: "Debug.Start",
+	pause: "Debug.BreakAll",
+	"start-without-debugging": "Debug.StartWithoutDebugging",
+	"step-into": "Debug.StepInto",
+	"step-over": "Debug.StepOver",
+	"step-out": "Debug.StepOut",
+	stop: "Debug.StopDebugging",
+	restart: "Debug.Restart",
+	"hot-reload": "Debug.ApplyCodeChanges",
+	"toggle-breakpoint": "Debug.ToggleBreakpoint",
+	"show-location": "Debug.ShowNextStatement",
+	build: "Build.BuildSolution",
+	rebuild: "Build.RebuildSolution",
+	"cancel-build": "Build.Cancel",
+	format: "Edit.FormatDocument",
+	"toggle-comment": "Edit.ToggleLineComment",
+	comment: "Edit.CommentSelection",
+	uncomment: "Edit.UncommentSelection",
+	"save-all": "File.SaveAll",
+	"navigate-forward": "View.NavigateForward",
+	"navigate-back": "View.NavigateBackward",
+	"go-to-definition": "Edit.GoToDefinition",
+	"next-error": "View.NextError",
+	"previous-error": "View.PreviousError",
+	"next-tab": "Window.NextDocumentWindow",
+	"previous-tab": "Window.PreviousDocumentWindow",
+	"zoom-in": "View.ZoomIn",
+	"zoom-out": "View.ZoomOut",
+	"zoom-reset": "View.ZoomReset",
+} as const;
+
+export type ActionId = keyof typeof VS_COMMANDS;
 
 export type DebugMode = "offline" | "design" | "run" | "break";
 export type BuildState = "idle" | "building" | "succeeded" | "failed";
@@ -15,18 +58,25 @@ export interface VsSnapshot {
 	configuration?: string;
 	startup?: string;
 	instances: number;
-	/** Process id of the VS instance that receives commands. */
-	pid?: number;
+	/** Instance that receives commands. */
+	id?: string;
+	/** Its IDE, e.g. "visualstudio" or "vscode". */
+	app?: string;
+	/** Actions the IDE can run right now; undefined if it does not report them (Visual Studio). */
+	actions?: string[];
 	repo?: string;
 	branch?: string;
-	/** All connected VS instances (stable order). */
+	/** All connected instances (stable order). */
 	list: InstanceInfo[];
 	/** Debug details of the active instance while it is in break mode. */
 	debugInfo?: DebugInfo;
 }
 
 export interface InstanceInfo {
-	pid: number;
+	id: string;
+	app: string;
+	/** Display name of the IDE. */
+	appName: string;
 	solution?: string;
 	repo?: string;
 	branch?: string;
@@ -62,7 +112,7 @@ export interface KeyView {
 	label: string;
 	icon: IconName;
 	enabled: boolean;
-	command?: string;
+	action: ActionId;
 	focusEditor?: boolean;
 	badge?: string;
 }
@@ -99,6 +149,9 @@ export const BUILD_COLOR: Record<BuildState, string | undefined> = {
 	failed: COLORS.red,
 };
 
+/** Whether a key can be used: the IDE knows best, otherwise the rule of the key applies. */
+export const isEnabled = (v: KeyView, s: VsSnapshot): boolean => (s.connected && s.actions ? s.actions.includes(v.action) : v.enabled);
+
 const debugging = (s: VsSnapshot) => s.debug === "run" || s.debug === "break";
 
 function simple(
@@ -107,7 +160,7 @@ function simple(
 	tooltip: string,
 	icon: IconName,
 	accent: string,
-	command: string,
+	action: ActionId,
 	opts: { when?: (s: VsSnapshot) => boolean; focusEditor?: boolean; label?: string } = {},
 ): KeyDef {
 	return {
@@ -119,7 +172,7 @@ function simple(
 		view: (s) => ({
 			label: opts.label ?? name,
 			icon,
-			command,
+			action,
 			focusEditor: opts.focusEditor,
 			enabled: opts.when ? opts.when(s) : true,
 		}),
@@ -130,78 +183,80 @@ export const KEYS: KeyDef[] = [
 	{
 		id: "run",
 		name: "Run / Continue",
-		tooltip: "Startet das Debugging, setzt fort wenn angehalten, pausiert wenn es läuft.",
+		tooltip: "Starts debugging, continues when stopped, pauses while running.",
 		icon: "play",
 		accent: COLORS.green,
 		view: (s) =>
 			s.debug === "run"
-				? { label: "Pause", icon: "pause", command: "Debug.BreakAll", enabled: true }
-				: { label: s.debug === "break" ? "Continue" : "Run", icon: "play", command: "Debug.Start", enabled: true },
+				? { label: "Pause", icon: "pause", action: "pause", enabled: true }
+				: s.debug === "break"
+					? { label: "Continue", icon: "play", action: "continue", enabled: true }
+					: { label: "Run", icon: "play", action: "start", enabled: true },
 	},
-	simple("run-nodebug", "Run (no debug)", "Startet ohne Debugger (Ctrl+F5).", "playOutline", COLORS.green, "Debug.StartWithoutDebugging", {
+	simple("run-nodebug", "Run (no debug)", "Starts without the debugger (Ctrl+F5).", "playOutline", COLORS.green, "start-without-debugging", {
 		when: (s) => s.debug === "design",
 		label: "No Debug",
 	}),
-	simple("step-into", "Step Into", "Einzelschritt in die Methode (F11).", "stepInto", COLORS.blue, "Debug.StepInto", {
+	simple("step-into", "Step Into", "Steps into the method (F11).", "stepInto", COLORS.blue, "step-into", {
 		when: (s) => s.debug !== "run",
 	}),
-	simple("step-over", "Step Over", "Prozedurschritt (F10).", "stepOver", COLORS.blue, "Debug.StepOver", {
+	simple("step-over", "Step Over", "Steps over the statement (F10).", "stepOver", COLORS.blue, "step-over", {
 		when: (s) => s.debug !== "run",
 	}),
-	simple("step-out", "Step Out", "Rücksprung aus der Methode (Shift+F11).", "stepOut", COLORS.blue, "Debug.StepOut", {
+	simple("step-out", "Step Out", "Steps out of the method (Shift+F11).", "stepOut", COLORS.blue, "step-out", {
 		when: (s) => s.debug === "break",
 	}),
-	simple("stop", "Stop", "Debugging beenden (Shift+F5).", "stop", COLORS.red, "Debug.StopDebugging", { when: debugging }),
+	simple("stop", "Stop", "Stops debugging (Shift+F5).", "stop", COLORS.red, "stop", { when: debugging }),
 	{
 		id: "restart",
 		name: "Restart",
-		tooltip: "Debugging neu starten (Ctrl+Shift+F5); startet, falls nichts läuft.",
+		tooltip: "Restarts debugging (Ctrl+Shift+F5), or starts it if nothing is running.",
 		icon: "restart",
 		accent: COLORS.green,
-		view: (s) => ({ label: "Restart", icon: "restart", command: debugging(s) ? "Debug.Restart" : "Debug.Start", enabled: true }),
+		view: (s) => ({ label: "Restart", icon: "restart", action: debugging(s) ? "restart" : "start", enabled: true }),
 	},
-	simple("hot-reload", "Hot Reload", "Codeänderungen übernehmen (Alt+F10).", "restart", COLORS.orange, "Debug.ApplyCodeChanges", {
+	simple("hot-reload", "Hot Reload", "Applies code changes (Alt+F10).", "restart", COLORS.orange, "hot-reload", {
 		when: debugging,
 	}),
-	simple("breakpoint", "Breakpoint", "Haltepunkt auf der aktuellen Zeile umschalten (F9).", "breakpoint", COLORS.red, "Debug.ToggleBreakpoint", {
+	simple("breakpoint", "Breakpoint", "Toggles a breakpoint on the current line (F9).", "breakpoint", COLORS.red, "toggle-breakpoint", {
 		focusEditor: true,
 	}),
 	{
 		id: "build",
 		name: "Build",
-		tooltip: "Projektmappe erstellen; bricht ab, solange ein Build läuft.",
+		tooltip: "Builds the solution; cancels while a build is running.",
 		icon: "build",
 		accent: COLORS.purple,
 		view: (s) =>
 			s.build === "building"
-				? { label: "Cancel", icon: "cancel", command: "Build.Cancel", enabled: true, badge: BUILD_COLOR.building }
-				: { label: "Build", icon: "build", command: "Build.BuildSolution", enabled: s.debug === "design", badge: BUILD_COLOR[s.build] },
+				? { label: "Cancel", icon: "cancel", action: "cancel-build", enabled: true, badge: BUILD_COLOR.building }
+				: { label: "Build", icon: "build", action: "build", enabled: s.debug === "design", badge: BUILD_COLOR[s.build] },
 	},
-	simple("rebuild", "Rebuild", "Projektmappe neu erstellen.", "rebuild", COLORS.purple, "Build.RebuildSolution", {
+	simple("rebuild", "Rebuild", "Rebuilds the solution.", "rebuild", COLORS.purple, "rebuild", {
 		when: (s) => s.debug === "design" && s.build !== "building",
 	}),
-	simple("format", "Format", "Dokument formatieren (Ctrl+K, Ctrl+D).", "format", COLORS.grey, "Edit.FormatDocument", { focusEditor: true }),
-	simple("toggle-comment", "Comment", "Zeilenkommentar umschalten (Ctrl+K, Ctrl+/).", "comment", COLORS.grey, "Edit.ToggleLineComment", {
+	simple("format", "Format", "Formats the document (Ctrl+K, Ctrl+D).", "format", COLORS.grey, "format", { focusEditor: true }),
+	simple("toggle-comment", "Comment", "Toggles the line comment (Ctrl+K, Ctrl+/).", "comment", COLORS.grey, "toggle-comment", {
 		focusEditor: true,
 	}),
-	simple("comment", "Comment Out", "Auswahl auskommentieren (Ctrl+K, Ctrl+C).", "commentAdd", COLORS.grey, "Edit.CommentSelection", {
+	simple("comment", "Comment Out", "Comments out the selection (Ctrl+K, Ctrl+C).", "commentAdd", COLORS.grey, "comment", {
 		focusEditor: true,
 		label: "Comment +",
 	}),
-	simple("uncomment", "Uncomment", "Kommentar entfernen (Ctrl+K, Ctrl+U).", "commentRemove", COLORS.grey, "Edit.UncommentSelection", {
+	simple("uncomment", "Uncomment", "Uncomments the selection (Ctrl+K, Ctrl+U).", "commentRemove", COLORS.grey, "uncomment", {
 		focusEditor: true,
 	}),
-	simple("save-all", "Save All", "Alle Dateien speichern (Ctrl+Shift+S).", "save", COLORS.grey, "File.SaveAll"),
+	simple("save-all", "Save All", "Saves all files (Ctrl+Shift+S).", "save", COLORS.grey, "save-all"),
 ];
 
 export interface DialPreset {
 	id: string;
 	name: string;
 	icon: IconName;
-	cw: string;
-	ccw: string;
-	push: string;
-	touch?: string;
+	cw: ActionId;
+	ccw: ActionId;
+	push: ActionId;
+	touch?: ActionId;
 	focusEditor?: boolean;
 	/** Short trigger descriptions shown by Stream Deck. */
 	describe: { rotate: string; push: string; touch?: string };
@@ -212,62 +267,57 @@ export const DIAL_PRESETS: DialPreset[] = [
 		id: "debug",
 		name: "Debug",
 		icon: "stepOver",
-		cw: "Debug.StepOver",
-		ccw: "Debug.StepOut",
-		push: "Debug.StepInto",
-		touch: "Debug.Start",
+		cw: "step-over",
+		ccw: "step-out",
+		push: "step-into",
+		touch: "continue",
 		describe: { rotate: "Step Over / Step Out", push: "Step Into", touch: "Continue" },
 	},
 	{
 		id: "navigate",
 		name: "Navigate",
 		icon: "navigate",
-		cw: "View.NavigateForward",
-		ccw: "View.NavigateBackward",
-		push: "Edit.GoToDefinition",
+		cw: "navigate-forward",
+		ccw: "navigate-back",
+		push: "go-to-definition",
 		focusEditor: true,
-		describe: { rotate: "Vorwärts / Zurück", push: "Go To Definition" },
+		describe: { rotate: "Forward / Back", push: "Go To Definition" },
 	},
 	{
 		id: "errors",
 		name: "Errors",
 		icon: "errors",
-		cw: "View.NextError",
-		ccw: "View.PreviousError",
-		push: "Build.BuildSolution",
-		describe: { rotate: "Nächster / vorheriger Fehler", push: "Build" },
+		cw: "next-error",
+		ccw: "previous-error",
+		push: "build",
+		describe: { rotate: "Next / previous error", push: "Build" },
 	},
 	{
 		id: "tabs",
 		name: "Tabs",
 		icon: "tabs",
-		cw: "Window.NextDocumentWindow",
-		ccw: "Window.PreviousDocumentWindow",
-		push: "File.SaveAll",
-		describe: { rotate: "Nächster / vorheriger Tab", push: "Save All" },
+		cw: "next-tab",
+		ccw: "previous-tab",
+		push: "save-all",
+		describe: { rotate: "Next / previous tab", push: "Save All" },
 	},
 	{
 		id: "zoom",
 		name: "Zoom",
 		icon: "zoom",
-		cw: "View.ZoomIn",
-		ccw: "View.ZoomOut",
-		push: "View.ZoomReset",
+		cw: "zoom-in",
+		ccw: "zoom-out",
+		push: "zoom-reset",
 		focusEditor: true,
-		describe: { rotate: "Zoom + / −", push: "Zoom zurücksetzen" },
+		describe: { rotate: "Zoom + / −", push: "Reset zoom" },
 	},
 ];
 
-export const MODE_LABEL: Record<DebugMode, string> = {
-	offline: "VS offline",
-	design: "Bereit",
-	run: "Läuft",
-	break: "Angehalten",
-};
+const MODE_TEXT: Record<DebugMode, TextId> = { offline: "offline", design: "ready", run: "running", break: "stopped" };
+export const modeLabel = (mode: DebugMode): string => t(MODE_TEXT[mode]);
 
-export const BUILD_LABEL: Record<BuildState, string> = {
-	idle: "",
-	building: "Build läuft",
-	succeeded: "Build OK",
-	failed: "Build Fehler",
+const BUILD_TEXT: Record<BuildState, TextId | undefined> = { idle: undefined, building: "building", succeeded: "buildOk", failed: "buildFailed" };
+export const buildLabel = (state: BuildState): string => {
+	const id = BUILD_TEXT[state];
+	return id ? t(id) : "";
 };

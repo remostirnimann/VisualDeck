@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { COLORS, type DebugInfo, KEYS, MODE_COLOR, type VsSnapshot } from "../src/catalog.ts";
+import { COLORS, type DebugInfo, isEnabled, KEYS, MODE_COLOR, type VsSnapshot } from "../src/catalog.ts";
 import { renderKey } from "../src/icons.ts";
 import { renderDebugCanvas, renderInstanceCanvas, renderInstanceKey, renderLocationKey, renderStatusKey, renderVarKey } from "../src/panels.ts";
 
@@ -32,10 +32,10 @@ const debugInfo: DebugInfo = {
 };
 
 const list: VsSnapshot["list"] = [
-	{ pid: 1, folder: "Shop Checkout", solution: "Shop", repo: "shop", branch: "feature/SHOP-446-checkout", debug: "break", build: "succeeded", active: true },
-	{ pid: 2, folder: "Shop Main", solution: "Shop", repo: "shop", branch: "main", debug: "design", build: "idle", active: false },
-	{ pid: 3, folder: "Shop Bugfix", solution: "Shop", repo: "shop", branch: "bugfix/SHOP-512-invoice-rounding", debug: "run", build: "succeeded", active: false },
-	{ pid: 4, folder: "dev-tools", solution: "Tools", repo: "dev-tools", branch: "main", debug: "design", build: "failed", active: false },
+	{ id: "1", app: "visualstudio", appName: "Visual Studio", folder: "Shop Checkout", solution: "Shop", repo: "shop", branch: "feature/SHOP-446-checkout", debug: "break", build: "succeeded", active: true },
+	{ id: "2", app: "visualstudio", appName: "Visual Studio", folder: "Shop Main", solution: "Shop", repo: "shop", branch: "main", debug: "design", build: "idle", active: false },
+	{ id: "3", app: "visualstudio", appName: "Visual Studio", folder: "Shop Bugfix", solution: "Shop", repo: "shop", branch: "bugfix/SHOP-512-invoice-rounding", debug: "run", build: "succeeded", active: false },
+	{ id: "4", app: "vscode", appName: "VS Code", folder: "dev-tools", solution: "dev-tools", repo: "dev-tools", branch: "main", debug: "design", build: "failed", active: false },
 ];
 
 const brk: VsSnapshot = {
@@ -45,7 +45,8 @@ const brk: VsSnapshot = {
 	solution: "Shop",
 	configuration: "Debug|Any CPU",
 	instances: list.length,
-	pid: 1,
+	id: "1",
+	app: "visualstudio",
 	repo: "contoso/shop",
 	branch: "feature/checkout",
 	list,
@@ -127,7 +128,7 @@ const catalogKey = (id: string, s: VsSnapshot): string => {
 		icon: v.icon,
 		label: v.label,
 		accent: def.accent,
-		enabled: v.enabled,
+		enabled: isEnabled(v, s),
 		badge: v.badge,
 		offline: !s.connected,
 		bar: s.connected && s.debug !== "design" ? MODE_COLOR[s.debug] : undefined,
@@ -167,7 +168,7 @@ write(
 write(
 	"instances.svg",
 	panel(
-		"Instance switcher – press a key to bring that Visual Studio to the front",
+		"Instance switcher – press a key to bring that window to the front",
 		5,
 		[
 			...list.map((inst, i) => ({ svg: renderInstanceKey(inst, i), caption: i === 0 ? "target (blue frame)" : inst.debug === "run" ? "running" : inst.build === "failed" ? "build failed" : "idle" })),

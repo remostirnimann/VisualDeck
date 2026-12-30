@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag like v0.3.0 to build both packages with that version and publish a GitHub release.
+# Push a tag like v0.3.0 to build all packages with that version and publish a GitHub release.
 on:
   push:
     tags: ["v*.*.*"]
@@ -50,6 +50,7 @@ jobs:
         run: |
           mv artifacts/com.visualdeck.vs.streamDeckPlugin "artifacts/VisualDeck-${VERSION}.streamDeckPlugin"
           mv artifacts/VisualDeck.VisualStudio.vsix "artifacts/VisualDeck.VisualStudio-${VERSION}.vsix"
+          mv artifacts/visualdeck-vscode.vsix "artifacts/VisualDeck.VSCode-${VERSION}.vsix"
           ls -l artifacts
 
       - name: Create release

@@ -2,12 +2,12 @@
 // Acts as the plugin hub, logs what VS sends and writes .test/preview.html with the rendered keys/dials.
 //   npx esbuild scripts/test-panels.ts --bundle --platform=node --format=esm --outfile=.test/test-panels.mjs
 //   node .test/test-panels.mjs [seconds]
-// Commands on stdin: "activate <pid>", "exec <command>", "copy <text>".
+// Commands on stdin: "activate <id>", "run <action>", "exec <command>", "copy <text>". VISUALDECK_PORT sets another port.
 import { writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
-import type { VsSnapshot } from "../src/catalog.ts";
+import type { ActionId, VsSnapshot } from "../src/catalog.ts";
 import { renderDebugCanvas, renderInstanceCanvas, renderInstanceKey, renderLocationKey, renderVarKey } from "../src/panels.ts";
-import { VsHub } from "../src/vs-hub.ts";
+import { DEFAULT_PORT, VsHub } from "../src/vs-hub.ts";
 
 const seconds = Number(process.argv[2] ?? 300);
 const hub = new VsHub({ info: (...a) => console.log("  log:", ...a), warn: console.warn, error: console.error });
@@ -30,7 +30,7 @@ function preview(s: VsSnapshot): void {
 
 let last = "";
 hub.on("state", (s) => {
-	const list = s.list.map((i) => `${i.pid}:${i.folder}:${i.solution}[${i.repo}@${i.branch}]${i.active ? "*" : ""}:${i.debug}`).join("  ");
+	const list = s.list.map((i) => `${i.id}:${i.folder}:${i.solution}[${i.repo}@${i.branch}]${i.active ? "*" : ""}:${i.debug}`).join("  ");
 	if (list !== last) console.log("LIST", (last = list));
 	if (s.debugInfo) {
 		const d = s.debugInfo;
@@ -39,12 +39,12 @@ hub.on("state", (s) => {
 	}
 	preview(s);
 });
-hub.start();
+hub.start(Number(process.env.VISUALDECK_PORT ?? DEFAULT_PORT));
 
 createInterface({ input: process.stdin }).on("line", async (line) => {
 	const [cmd, ...rest] = line.trim().split(" ");
 	const arg = rest.join(" ");
-	const r = cmd === "activate" ? await hub.activate(Number(arg)) : cmd === "exec" ? await hub.exec(arg) : cmd === "copy" ? await hub.copy(arg) : undefined;
+	const r = cmd === "activate" ? await hub.activate(arg) : cmd === "run" ? await hub.run(arg as ActionId) : cmd === "exec" ? await hub.exec(arg) : cmd === "copy" ? await hub.copy(arg) : undefined;
 	if (r) console.log(`RESULT ${line}: ${JSON.stringify(r)}`);
 });
 setTimeout(() => {
