@@ -6,6 +6,10 @@ import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 import { COLORS, DIAL_PRESETS, KEYS, PLUGIN_UUID } from "../src/catalog.ts";
 import { type IconName, renderIcon, renderKey } from "../src/icons.ts";
+import { de } from "./locales/de.ts";
+import { es } from "./locales/es.ts";
+import { fr } from "./locales/fr.ts";
+import { ja } from "./locales/ja.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", `${PLUGIN_UUID}.sdPlugin`);
 const write = (rel: string, content: string) => {
@@ -34,9 +38,9 @@ function keyAction(id: string, name: string, tooltip: string, icon: IconName, la
 	});
 }
 
-keyAction("status", "Status", "Zeigt Projektmappe und Debug-Zustand; Drücken holt Visual Studio in den Vordergrund, langes Drücken zeigt alle Instanzen auf den Tasten.", "code", "Status", COLORS.purple);
+keyAction("status", "Status", "Shows solution and debug state; pressing it brings the IDE to the front, holding it shows all instances on the keys.", "code", "Status", COLORS.purple);
 for (const k of KEYS) keyAction(k.id, k.name, k.tooltip, k.icon, k.name, k.accent);
-keyAction("command", "VS Command", "Führt einen beliebigen Visual-Studio-Befehl aus (z. B. Edit.GoToDefinition).", "terminal", "Command", COLORS.blue, "ui/command.html");
+keyAction("command", "VS Command", "Runs any command of Visual Studio or VS Code (e.g. Edit.GoToDefinition).", "terminal", "Command", COLORS.blue, "ui/command.html");
 
 const debug = DIAL_PRESETS[0];
 write("imgs/actions/dial.svg", renderIcon("dial", "#ffffff", 40));
@@ -44,7 +48,7 @@ write("imgs/keys/dial.svg", renderIcon("dial", "#ffffff", 144));
 actions.push({
 	UUID: `${PLUGIN_UUID}.dial`,
 	Name: "VS Dial",
-	Tooltip: "Drehregler mit Vorlagen: Debug, Navigation, Fehler, Tabs, Zoom oder eigene Befehle.",
+	Tooltip: "Dial with presets: debugging, navigation, errors, tabs, zoom or your own commands.",
 	Icon: "imgs/actions/dial",
 	Controllers: ["Encoder"],
 	PropertyInspectorPath: "ui/dial.html",
@@ -58,24 +62,24 @@ actions.push({
 // Instance switcher and debug overview.
 keyAction(
 	"instance",
-	"VS Instanz",
-	"Zeigt eine verbundene VS-Instanz mit Repository und Branch. Mehrere davon nummerieren sich selbst (am besten in einem Ordner). Drücken holt die Instanz in den Vordergrund.",
+	"VS Instance",
+	"Shows a connected Visual Studio or VS Code window with folder and branch. Several of them number themselves (best placed in a folder). Pressing it brings the window to the front.",
 	"instances",
-	"Instanz",
+	"Instance",
 	COLORS.blue,
 );
 keyAction(
 	"debug-location",
-	"Debug: Position",
-	"Methode, Zeile und Datei bzw. Exception beim Anhalten. Drücken springt in VS zur aktuellen Anweisung.",
+	"Debug: Location",
+	"Method, line and file, or the exception, when the debugger stops. Pressing it jumps to the current statement in the IDE.",
 	"location",
-	"Position",
+	"Location",
 	COLORS.orange,
 );
 keyAction(
 	"debug-var",
 	"Debug: Variable",
-	"Zeigt eine Variable (Name, Wert, Typ); mehrere nummerieren sich selbst. Zuerst die Variablen der aktuellen Zeile (blauer Punkt), geänderte Werte orange. Drücken kopiert den Wert.",
+	"Shows a variable (name, value, type); several number themselves. Variables of the current line come first (blue dot), changed values are orange. Pressing it copies the value.",
 	"variable",
 	"Variable",
 	COLORS.orange,
@@ -101,17 +105,17 @@ function dialAction(id: string, name: string, tooltip: string, icon: IconName, d
 	});
 }
 
-dialAction("instances-dial", "VS Instanzen (Dial)", "Durch alle verbundenen VS-Instanzen drehen; Drücken holt die gewählte nach vorne, langes Drücken zeigt alle auf den Tasten.", "instances", {
-	Rotate: "Instanz wählen",
-	Push: "In den Vordergrund (lang: Übersicht)",
-	Touch: "In den Vordergrund",
-	LongTouch: "Übersicht",
+dialAction("instances-dial", "VS Instances (Dial)", "Rotate through all connected instances; press to bring the selected one to the front, hold to show all on the keys.", "instances", {
+	Rotate: "Select instance",
+	Push: "Bring to front (hold: overview)",
+	Touch: "Bring to front",
+	LongTouch: "Overview",
 });
-dialAction("debug-dial", "Debug-Übersicht (Dial)", "Position und Variablen beim Anhalten auf dem Touch-Display; Drücken kopiert den Wert, langes Drücken zeigt alles auf den Tasten.", "variable", {
-	Rotate: "Variablen durchblättern",
-	Push: "Wert kopieren (lang: auf Tasten)",
-	Touch: "Zur Position",
-	LongTouch: "Auf Tasten zeigen",
+dialAction("debug-dial", "Debug Overview (Dial)", "Location and variables on the touch strip when the debugger stops; press to copy the value, hold to show everything on the keys.", "variable", {
+	Rotate: "Browse variables",
+	Push: "Copy value (hold: on keys)",
+	Touch: "Go to location",
+	LongTouch: "Show on keys",
 });
 
 // The plugin icon must be PNG (256 px and @2x 512 px) for packaging and the Marketplace.
@@ -133,7 +137,7 @@ const manifest = {
 	Name: "VisualDeck",
 	Version: `${version}.0`,
 	Author: "VisualDeck",
-	Description: "Controls Visual Studio (debugging, build, editor) through a Visual Studio extension, without keyboard emulation. Includes an instance switcher and a debug overview.",
+	Description: "Controls Visual Studio and VS Code (debugging, build, editor) through IDE extensions, without keyboard emulation. Includes an instance switcher and a debug overview.",
 	URL: "https://github.com/remostirnimann/VisualDeck",
 	Category: "VisualDeck",
 	CategoryIcon: "imgs/plugin/category",
@@ -148,4 +152,15 @@ const manifest = {
 // Stream Deck runs bin/plugin.js with its own Node 24; mark it as ESM independent of the repo's package.json.
 write("bin/package.json", JSON.stringify({ type: "module" }) + "\n");
 write("manifest.json", JSON.stringify(manifest, null, "\t") + "\n");
+
+// Only for languages that Stream Deck supports (it also knows ko, zh_CN and zh_TW).
+// <language>.json next to the manifest translates it. Every action needs a tooltip; missing names stay English.
+for (const [language, { description, actions: texts }] of Object.entries({ de, es, fr, ja })) {
+	const translated = (actions as any[]).map(({ UUID, Encoder }) => {
+		const text = texts[UUID.slice(PLUGIN_UUID.length + 1)];
+		if (!text || (Encoder && !text.trigger)) throw new Error(`${language}: no translation for ${UUID}`);
+		return [UUID, { Name: text.name, Tooltip: text.tooltip, ...(text.trigger ? { Encoder: { TriggerDescription: text.trigger } } : {}) }];
+	});
+	write(`${language}.json`, JSON.stringify({ Description: description, ...Object.fromEntries(translated) }, null, "\t") + "\n");
+}
 console.log(`manifest.json written with ${actions.length} actions`);

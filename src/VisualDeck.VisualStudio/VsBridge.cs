@@ -168,7 +168,7 @@ namespace VisualDeck.VisualStudio
             ThreadHelper.ThrowIfNotOnUIThread();
             if (string.IsNullOrWhiteSpace(command))
             {
-                Reply(id, false, "Kein Befehl angegeben.");
+                Reply(id, false, "No command given");
                 return;
             }
 
@@ -181,7 +181,7 @@ namespace VisualDeck.VisualStudio
                 }
                 catch (ArgumentException)
                 {
-                    Reply(id, false, $"Unbekannter Befehl: {command}");
+                    Reply(id, false, $"Unknown command: {command}");
                     return;
                 }
 
@@ -192,7 +192,7 @@ namespace VisualDeck.VisualStudio
 
                 if (!cmd.IsAvailable)
                 {
-                    Reply(id, false, $"Befehl momentan nicht verfügbar: {command}");
+                    Reply(id, false, $"Command not available right now: {command}");
                     return;
                 }
 
@@ -236,7 +236,7 @@ namespace VisualDeck.VisualStudio
             try
             {
                 var ok = WindowActivator.Activate(_dte.MainWindow.HWnd);
-                Reply(id, ok, ok ? null : "Windows hat den Fensterwechsel verhindert.");
+                Reply(id, ok, ok ? null : "Windows prevented the window change");
             }
             catch (Exception ex)
             {

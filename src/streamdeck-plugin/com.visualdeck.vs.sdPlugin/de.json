@@ -1,0 +1,102 @@
+{
+	"Description": "Steuert Visual Studio und VS Code (Debugging, Build, Editor) über IDE-Erweiterungen, ohne Tastenemulation. Mit Instanz-Umschalter und Debug-Übersicht.",
+	"com.visualdeck.vs.status": {
+		"Tooltip": "Zeigt Projektmappe und Debug-Zustand; Drücken holt die IDE in den Vordergrund, langes Drücken zeigt alle Instanzen auf den Tasten."
+	},
+	"com.visualdeck.vs.run": {
+		"Tooltip": "Startet das Debugging, setzt fort wenn angehalten, pausiert wenn es läuft."
+	},
+	"com.visualdeck.vs.run-nodebug": {
+		"Tooltip": "Startet ohne Debugger (Ctrl+F5)."
+	},
+	"com.visualdeck.vs.step-into": {
+		"Tooltip": "Einzelschritt in die Methode (F11)."
+	},
+	"com.visualdeck.vs.step-over": {
+		"Tooltip": "Prozedurschritt (F10)."
+	},
+	"com.visualdeck.vs.step-out": {
+		"Tooltip": "Rücksprung aus der Methode (Shift+F11)."
+	},
+	"com.visualdeck.vs.stop": {
+		"Tooltip": "Debugging beenden (Shift+F5)."
+	},
+	"com.visualdeck.vs.restart": {
+		"Tooltip": "Debugging neu starten (Ctrl+Shift+F5); startet, falls nichts läuft."
+	},
+	"com.visualdeck.vs.hot-reload": {
+		"Tooltip": "Codeänderungen übernehmen (Alt+F10)."
+	},
+	"com.visualdeck.vs.breakpoint": {
+		"Tooltip": "Haltepunkt auf der aktuellen Zeile umschalten (F9)."
+	},
+	"com.visualdeck.vs.build": {
+		"Tooltip": "Projektmappe erstellen; bricht ab, solange ein Build läuft."
+	},
+	"com.visualdeck.vs.rebuild": {
+		"Tooltip": "Projektmappe neu erstellen."
+	},
+	"com.visualdeck.vs.format": {
+		"Tooltip": "Dokument formatieren (Ctrl+K, Ctrl+D)."
+	},
+	"com.visualdeck.vs.toggle-comment": {
+		"Tooltip": "Zeilenkommentar umschalten (Ctrl+K, Ctrl+/)."
+	},
+	"com.visualdeck.vs.comment": {
+		"Tooltip": "Auswahl auskommentieren (Ctrl+K, Ctrl+C)."
+	},
+	"com.visualdeck.vs.uncomment": {
+		"Tooltip": "Kommentar entfernen (Ctrl+K, Ctrl+U)."
+	},
+	"com.visualdeck.vs.save-all": {
+		"Tooltip": "Alle Dateien speichern (Ctrl+Shift+S)."
+	},
+	"com.visualdeck.vs.command": {
+		"Tooltip": "Führt einen beliebigen Befehl von Visual Studio oder VS Code aus (z. B. Edit.GoToDefinition)."
+	},
+	"com.visualdeck.vs.dial": {
+		"Tooltip": "Drehregler mit Vorlagen: Debug, Navigation, Fehler, Tabs, Zoom oder eigene Befehle.",
+		"Encoder": {
+			"TriggerDescription": {
+				"Rotate": "Step Over / Step Out",
+				"Push": "Step Into",
+				"Touch": "Continue"
+			}
+		}
+	},
+	"com.visualdeck.vs.instance": {
+		"Name": "VS Instanz",
+		"Tooltip": "Zeigt eine verbundene Instanz von Visual Studio oder VS Code mit Ordner und Branch. Mehrere davon nummerieren sich selbst (am besten in einem Ordner). Drücken holt die Instanz in den Vordergrund."
+	},
+	"com.visualdeck.vs.debug-location": {
+		"Name": "Debug: Position",
+		"Tooltip": "Methode, Zeile und Datei bzw. Exception beim Anhalten. Drücken springt in der IDE zur aktuellen Anweisung."
+	},
+	"com.visualdeck.vs.debug-var": {
+		"Tooltip": "Zeigt eine Variable (Name, Wert, Typ); mehrere nummerieren sich selbst. Zuerst die Variablen der aktuellen Zeile (blauer Punkt), geänderte Werte orange. Drücken kopiert den Wert."
+	},
+	"com.visualdeck.vs.instances-dial": {
+		"Name": "VS Instanzen (Dial)",
+		"Tooltip": "Durch alle verbundenen Instanzen drehen; Drücken holt die gewählte nach vorne, langes Drücken zeigt alle auf den Tasten.",
+		"Encoder": {
+			"TriggerDescription": {
+				"Rotate": "Instanz wählen",
+				"Push": "In den Vordergrund (lang: Übersicht)",
+				"Touch": "In den Vordergrund",
+				"LongTouch": "Übersicht"
+			}
+		}
+	},
+	"com.visualdeck.vs.debug-dial": {
+		"Name": "Debug-Übersicht (Dial)",
+		"Tooltip": "Position und Variablen beim Anhalten auf dem Touch-Display; Drücken kopiert den Wert, langes Drücken zeigt alles auf den Tasten.",
+		"Encoder": {
+			"TriggerDescription": {
+				"Rotate": "Variablen durchblättern",
+				"Push": "Wert kopieren (lang: auf Tasten)",
+				"Touch": "Zur Position",
+				"LongTouch": "Auf Tasten zeigen"
+			}
+		}
+	}
+}

@@ -1,0 +1,5 @@
+{
+  "enabled": "Connetti al plugin VisualDeck del software Stream Deck.",
+  "port": "Porta TCP del plugin VisualDeck su questo computer.",
+  "description": "Controlla VS Code con un Elgato Stream Deck: debug, compilazione, editor, selettore delle istanze e panoramica del debug."
+}

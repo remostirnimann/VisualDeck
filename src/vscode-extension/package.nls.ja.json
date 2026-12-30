@@ -1,0 +1,5 @@
+{
+  "enabled": "Stream Deck ソフトウェアの VisualDeck プラグインに接続します。",
+  "port": "このコンピューター上の VisualDeck プラグインの TCP ポート。",
+  "description": "Elgato Stream Deck で VS Code を操作します: デバッグ、ビルド、エディター、インスタンスの切り替え、デバッグの概要。"
+}

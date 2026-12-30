@@ -2,9 +2,9 @@
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"UUID": "com.visualdeck.vs",
 	"Name": "VisualDeck",
-	"Version": "0.4.0.0",
+	"Version": "0.5.0.0",
 	"Author": "VisualDeck",
-	"Description": "Controls Visual Studio (debugging, build, editor) through a Visual Studio extension, without keyboard emulation. Includes an instance switcher and a debug overview.",
+	"Description": "Controls Visual Studio and VS Code (debugging, build, editor) through IDE extensions, without keyboard emulation. Includes an instance switcher and a debug overview.",
 	"URL": "https://github.com/remostirnimann/VisualDeck",
 	"Category": "VisualDeck",
 	"CategoryIcon": "imgs/plugin/category",
@@ -28,7 +28,7 @@
 		{
 			"UUID": "com.visualdeck.vs.status",
 			"Name": "Status",
-			"Tooltip": "Zeigt Projektmappe und Debug-Zustand; Drücken holt Visual Studio in den Vordergrund, langes Drücken zeigt alle Instanzen auf den Tasten.",
+			"Tooltip": "Shows solution and debug state; pressing it brings the IDE to the front, holding it shows all instances on the keys.",
 			"Icon": "imgs/actions/status",
 			"Controllers": [
 				"Keypad"
@@ -44,7 +44,7 @@
 		{
 			"UUID": "com.visualdeck.vs.run",
 			"Name": "Run / Continue",
-			"Tooltip": "Startet das Debugging, setzt fort wenn angehalten, pausiert wenn es läuft.",
+			"Tooltip": "Starts debugging, continues when stopped, pauses while running.",
 			"Icon": "imgs/actions/run",
 			"Controllers": [
 				"Keypad"
@@ -60,7 +60,7 @@
 		{
 			"UUID": "com.visualdeck.vs.run-nodebug",
 			"Name": "Run (no debug)",
-			"Tooltip": "Startet ohne Debugger (Ctrl+F5).",
+			"Tooltip": "Starts without the debugger (Ctrl+F5).",
 			"Icon": "imgs/actions/run-nodebug",
 			"Controllers": [
 				"Keypad"
@@ -76,7 +76,7 @@
 		{
 			"UUID": "com.visualdeck.vs.step-into",
 			"Name": "Step Into",
-			"Tooltip": "Einzelschritt in die Methode (F11).",
+			"Tooltip": "Steps into the method (F11).",
 			"Icon": "imgs/actions/step-into",
 			"Controllers": [
 				"Keypad"
@@ -92,7 +92,7 @@
 		{
 			"UUID": "com.visualdeck.vs.step-over",
 			"Name": "Step Over",
-			"Tooltip": "Prozedurschritt (F10).",
+			"Tooltip": "Steps over the statement (F10).",
 			"Icon": "imgs/actions/step-over",
 			"Controllers": [
 				"Keypad"
@@ -108,7 +108,7 @@
 		{
 			"UUID": "com.visualdeck.vs.step-out",
 			"Name": "Step Out",
-			"Tooltip": "Rücksprung aus der Methode (Shift+F11).",
+			"Tooltip": "Steps out of the method (Shift+F11).",
 			"Icon": "imgs/actions/step-out",
 			"Controllers": [
 				"Keypad"
@@ -124,7 +124,7 @@
 		{
 			"UUID": "com.visualdeck.vs.stop",
 			"Name": "Stop",
-			"Tooltip": "Debugging beenden (Shift+F5).",
+			"Tooltip": "Stops debugging (Shift+F5).",
 			"Icon": "imgs/actions/stop",
 			"Controllers": [
 				"Keypad"
@@ -140,7 +140,7 @@
 		{
 			"UUID": "com.visualdeck.vs.restart",
 			"Name": "Restart",
-			"Tooltip": "Debugging neu starten (Ctrl+Shift+F5); startet, falls nichts läuft.",
+			"Tooltip": "Restarts debugging (Ctrl+Shift+F5), or starts it if nothing is running.",
 			"Icon": "imgs/actions/restart",
 			"Controllers": [
 				"Keypad"
@@ -156,7 +156,7 @@
 		{
 			"UUID": "com.visualdeck.vs.hot-reload",
 			"Name": "Hot Reload",
-			"Tooltip": "Codeänderungen übernehmen (Alt+F10).",
+			"Tooltip": "Applies code changes (Alt+F10).",
 			"Icon": "imgs/actions/hot-reload",
 			"Controllers": [
 				"Keypad"
@@ -172,7 +172,7 @@
 		{
 			"UUID": "com.visualdeck.vs.breakpoint",
 			"Name": "Breakpoint",
-			"Tooltip": "Haltepunkt auf der aktuellen Zeile umschalten (F9).",
+			"Tooltip": "Toggles a breakpoint on the current line (F9).",
 			"Icon": "imgs/actions/breakpoint",
 			"Controllers": [
 				"Keypad"
@@ -188,7 +188,7 @@
 		{
 			"UUID": "com.visualdeck.vs.build",
 			"Name": "Build",
-			"Tooltip": "Projektmappe erstellen; bricht ab, solange ein Build läuft.",
+			"Tooltip": "Builds the solution; cancels while a build is running.",
 			"Icon": "imgs/actions/build",
 			"Controllers": [
 				"Keypad"
@@ -204,7 +204,7 @@
 		{
 			"UUID": "com.visualdeck.vs.rebuild",
 			"Name": "Rebuild",
-			"Tooltip": "Projektmappe neu erstellen.",
+			"Tooltip": "Rebuilds the solution.",
 			"Icon": "imgs/actions/rebuild",
 			"Controllers": [
 				"Keypad"
@@ -220,7 +220,7 @@
 		{
 			"UUID": "com.visualdeck.vs.format",
 			"Name": "Format",
-			"Tooltip": "Dokument formatieren (Ctrl+K, Ctrl+D).",
+			"Tooltip": "Formats the document (Ctrl+K, Ctrl+D).",
 			"Icon": "imgs/actions/format",
 			"Controllers": [
 				"Keypad"
@@ -236,7 +236,7 @@
 		{
 			"UUID": "com.visualdeck.vs.toggle-comment",
 			"Name": "Comment",
-			"Tooltip": "Zeilenkommentar umschalten (Ctrl+K, Ctrl+/).",
+			"Tooltip": "Toggles the line comment (Ctrl+K, Ctrl+/).",
 			"Icon": "imgs/actions/toggle-comment",
 			"Controllers": [
 				"Keypad"
@@ -252,7 +252,7 @@
 		{
 			"UUID": "com.visualdeck.vs.comment",
 			"Name": "Comment Out",
-			"Tooltip": "Auswahl auskommentieren (Ctrl+K, Ctrl+C).",
+			"Tooltip": "Comments out the selection (Ctrl+K, Ctrl+C).",
 			"Icon": "imgs/actions/comment",
 			"Controllers": [
 				"Keypad"
@@ -268,7 +268,7 @@
 		{
 			"UUID": "com.visualdeck.vs.uncomment",
 			"Name": "Uncomment",
-			"Tooltip": "Kommentar entfernen (Ctrl+K, Ctrl+U).",
+			"Tooltip": "Uncomments the selection (Ctrl+K, Ctrl+U).",
 			"Icon": "imgs/actions/uncomment",
 			"Controllers": [
 				"Keypad"
@@ -284,7 +284,7 @@
 		{
 			"UUID": "com.visualdeck.vs.save-all",
 			"Name": "Save All",
-			"Tooltip": "Alle Dateien speichern (Ctrl+Shift+S).",
+			"Tooltip": "Saves all files (Ctrl+Shift+S).",
 			"Icon": "imgs/actions/save-all",
 			"Controllers": [
 				"Keypad"
@@ -300,7 +300,7 @@
 		{
 			"UUID": "com.visualdeck.vs.command",
 			"Name": "VS Command",
-			"Tooltip": "Führt einen beliebigen Visual-Studio-Befehl aus (z. B. Edit.GoToDefinition).",
+			"Tooltip": "Runs any command of Visual Studio or VS Code (e.g. Edit.GoToDefinition).",
 			"Icon": "imgs/actions/command",
 			"Controllers": [
 				"Keypad"
@@ -317,7 +317,7 @@
 		{
 			"UUID": "com.visualdeck.vs.dial",
 			"Name": "VS Dial",
-			"Tooltip": "Drehregler mit Vorlagen: Debug, Navigation, Fehler, Tabs, Zoom oder eigene Befehle.",
+			"Tooltip": "Dial with presets: debugging, navigation, errors, tabs, zoom or your own commands.",
 			"Icon": "imgs/actions/dial",
 			"Controllers": [
 				"Encoder"
@@ -339,8 +339,8 @@
 		},
 		{
 			"UUID": "com.visualdeck.vs.instance",
-			"Name": "VS Instanz",
-			"Tooltip": "Zeigt eine verbundene VS-Instanz mit Repository und Branch. Mehrere davon nummerieren sich selbst (am besten in einem Ordner). Drücken holt die Instanz in den Vordergrund.",
+			"Name": "VS Instance",
+			"Tooltip": "Shows a connected Visual Studio or VS Code window with folder and branch. Several of them number themselves (best placed in a folder). Pressing it brings the window to the front.",
 			"Icon": "imgs/actions/instance",
 			"Controllers": [
 				"Keypad"
@@ -355,8 +355,8 @@
 		},
 		{
 			"UUID": "com.visualdeck.vs.debug-location",
-			"Name": "Debug: Position",
-			"Tooltip": "Methode, Zeile und Datei bzw. Exception beim Anhalten. Drücken springt in VS zur aktuellen Anweisung.",
+			"Name": "Debug: Location",
+			"Tooltip": "Method, line and file, or the exception, when the debugger stops. Pressing it jumps to the current statement in the IDE.",
 			"Icon": "imgs/actions/debug-location",
 			"Controllers": [
 				"Keypad"
@@ -372,7 +372,7 @@
 		{
 			"UUID": "com.visualdeck.vs.debug-var",
 			"Name": "Debug: Variable",
-			"Tooltip": "Zeigt eine Variable (Name, Wert, Typ); mehrere nummerieren sich selbst. Zuerst die Variablen der aktuellen Zeile (blauer Punkt), geänderte Werte orange. Drücken kopiert den Wert.",
+			"Tooltip": "Shows a variable (name, value, type); several number themselves. Variables of the current line come first (blue dot), changed values are orange. Pressing it copies the value.",
 			"Icon": "imgs/actions/debug-var",
 			"Controllers": [
 				"Keypad"
@@ -387,8 +387,8 @@
 		},
 		{
 			"UUID": "com.visualdeck.vs.instances-dial",
-			"Name": "VS Instanzen (Dial)",
-			"Tooltip": "Durch alle verbundenen VS-Instanzen drehen; Drücken holt die gewählte nach vorne, langes Drücken zeigt alle auf den Tasten.",
+			"Name": "VS Instances (Dial)",
+			"Tooltip": "Rotate through all connected instances; press to bring the selected one to the front, hold to show all on the keys.",
 			"Icon": "imgs/actions/instances-dial",
 			"Controllers": [
 				"Encoder"
@@ -396,10 +396,10 @@
 			"Encoder": {
 				"layout": "layouts/canvas.json",
 				"TriggerDescription": {
-					"Rotate": "Instanz wählen",
-					"Push": "In den Vordergrund (lang: Übersicht)",
-					"Touch": "In den Vordergrund",
-					"LongTouch": "Übersicht"
+					"Rotate": "Select instance",
+					"Push": "Bring to front (hold: overview)",
+					"Touch": "Bring to front",
+					"LongTouch": "Overview"
 				}
 			},
 			"States": [
@@ -410,8 +410,8 @@
 		},
 		{
 			"UUID": "com.visualdeck.vs.debug-dial",
-			"Name": "Debug-Übersicht (Dial)",
-			"Tooltip": "Position und Variablen beim Anhalten auf dem Touch-Display; Drücken kopiert den Wert, langes Drücken zeigt alles auf den Tasten.",
+			"Name": "Debug Overview (Dial)",
+			"Tooltip": "Location and variables on the touch strip when the debugger stops; press to copy the value, hold to show everything on the keys.",
 			"Icon": "imgs/actions/debug-dial",
 			"Controllers": [
 				"Encoder"
@@ -419,10 +419,10 @@
 			"Encoder": {
 				"layout": "layouts/canvas.json",
 				"TriggerDescription": {
-					"Rotate": "Variablen durchblättern",
-					"Push": "Wert kopieren (lang: auf Tasten)",
-					"Touch": "Zur Position",
-					"LongTouch": "Auf Tasten zeigen"
+					"Rotate": "Browse variables",
+					"Push": "Copy value (hold: on keys)",
+					"Touch": "Go to location",
+					"LongTouch": "Show on keys"
 				}
 			},
 			"States": [

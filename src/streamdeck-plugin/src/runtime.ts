@@ -36,14 +36,14 @@ export async function run(action: VsAction, result: Promise<ExecResult>, label: 
 	return r.ok;
 }
 
-/** Brings VS to the front and shows the current statement. */
+/** Brings the IDE to the front and shows the current statement. */
 export async function showLocation(action: VsAction): Promise<void> {
 	await run(action, hub.activate(), "activate");
-	if (hub.snapshot.debug === "break") await run(action, hub.exec("Debug.ShowNextStatement"), "Debug.ShowNextStatement");
+	if (hub.snapshot.debug === "break") await run(action, hub.run("show-location"), "show-location");
 }
 
 /**
- * Base class: re-renders all visible instances whenever the VS state changes.
+ * Base class: re-renders all visible instances whenever the IDE state changes.
  * Images are only sent to Stream Deck when they actually changed.
  *
  * Subclasses implement press(). Those that also implement longPress() get press() on release instead of
@@ -94,7 +94,7 @@ export abstract class StatefulAction<T extends Settings = Settings> extends Sing
 			return;
 		}
 		overview.close(action.device.id);
-		if (cell.type === "instance") await run(action, hub.activate(cell.pid), `activate pid ${cell.pid}`);
+		if (cell.type === "instance") await run(action, hub.activate(cell.id), `activate ${cell.id}`);
 		if (cell.type === "location") await showLocation(action);
 	}
 

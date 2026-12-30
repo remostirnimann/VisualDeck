@@ -1,0 +1,59 @@
+{
+  "name": "visualdeck",
+  "displayName": "VisualDeck",
+  "description": "%description%",
+  "version": "0.5.0",
+  "publisher": "remostirnimann",
+  "license": "MIT",
+  "private": true,
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/remostirnimann/VisualDeck.git",
+    "directory": "src/vscode-extension"
+  },
+  "categories": ["Other", "Debuggers"],
+  "keywords": ["stream deck", "streamdeck", "elgato", "debug"],
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./dist/extension.js",
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "configuration": {
+      "title": "VisualDeck",
+      "properties": {
+        "visualdeck.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "%enabled%"
+        },
+        "visualdeck.port": {
+          "type": "number",
+          "default": 39217,
+          "minimum": 1,
+          "maximum": 65535,
+          "scope": "application",
+          "description": "%port%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "bundle": "esbuild src/extension.ts --bundle --platform=node --target=node20 --format=cjs --external:vscode --outfile=dist/extension.js",
+    "build": "npm run typecheck && npm run bundle",
+    "pack": "vsce package --no-dependencies --out ../../dist/visualdeck-vscode.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^3.6.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
