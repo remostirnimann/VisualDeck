@@ -62,7 +62,8 @@ const ui = join(dirname(fileURLToPath(import.meta.url)), "..", "com.visualdeck.v
 const SAME = new Set(
 	["Visual Studio", "VS Code", "Editor", "Terminal", "Code", "Play", "Pause", "Stop", "Step Into", "Step Over", "Step Out", "Breakpoint", "Build", "Format", "Navigation", "Tabs", "Zoom"],
 );
-const page = ["command.html", "dial.html"].map((f) => readFileSync(join(ui, f), "utf8").replace(/<script[\s\S]*?<\/script>/g, "")).join("\n");
+// The scripts are at the end of the pages.
+const page = ["command.html", "dial.html"].map((f) => readFileSync(join(ui, f), "utf8").split("<script")[0]).join("\n");
 const needed = new Set([...page.matchAll(/>([^<>]+)</g), ...page.matchAll(/placeholder="([^"]+)"/g)].map((m) => m[1].trim()).filter((s) => s && !SAME.has(s)));
 for (const language of Object.keys(locales).filter((l) => l !== "en")) {
 	const context: any = { window: {} };
